@@ -232,6 +232,70 @@ A high `CS` for a subagent type means each spawn pays mostly for its own prefix 
 
 TTFT p50 and p95, split by hit and break requests. Latency is too noisy across time and load to use in the verdict, but it is reported for context.
 
+### 3.11 Advanced metrics
+
+The metrics above describe one run. The ones below describe efficiency per useful outcome, behaviour over time, and robustness. They are reported for every run and used in the regression rule (5.4).
+
+#### Cost per successful task
+
+```text
+CPS = Σ (input cost + output cost) over all tasks  /  number of successful tasks
+```
+
+This combines cost and quality into one number that can't be improved by saving money while failing more tasks. It is reported for the candidate and the baseline, along with their ratio `CPS_C / CPS_B`.
+
+#### Wasted writes
+
+A cache write is **wasted** if nothing reads it back before it expires or the session ends. For each request `k` with writes, the write is counted as used if some later request `j` in the same session and agent, sent within the measured cache lifetime of the previous request, reads more than `k` did (`R_j > R_k`).
+
+```text
+WW = Σ write tokens on requests whose write was never used  /  Σ write tokens
+```
+
+This is an approximation: writes to prefixes shared across sessions are counted as used if any session in the run reads them. A high `WW` points to volatile content right after a breakpoint, or breakpoints placed on content that changes every turn.
+
+#### Savings over session length
+
+Long sessions are where caching matters most, and also where compaction, accumulated tool changes and idle gaps start to hurt. Compute the cost multiplier per turn index `t`:
+
+```text
+M(t) = Σ_{requests in turn t} C_i  /  Σ_{requests in turn t} C0_i
+```
+
+Report the curve, and the slope of a linear fit over turns `t ≥ 3`. A slope whose 95% CI lies above zero is flagged as **degrading**: caching is getting less effective as the session grows.
+
+#### Robustness score
+
+The share of fuzzed variants of a scenario that still pass (see the event fuzzing section of the [README](README.md#what-makes-it-more-than-a-test-suite)):
+
+```text
+RS = fuzzed variants with outcome PASS  /  fuzzed variants run
+```
+
+Default: 20 variants per scenario, varying event order where order doesn't change the task, and placing idle gaps at 0.5×, 0.9×, 1.1× and 2× the measured cache lifetime.
+
+#### Cost–quality frontier
+
+When several strategies or configurations are compared on the same scenarios (for example "note at the end" versus "always rebuild" versus "native"), plot each one as a point (`M`, `s`). A strategy is **dominated** if another one has lower or equal `M` and higher or equal `s`, and is strictly better on at least one. The report lists the non-dominated set: the strategies worth choosing between.
+
+#### Production drift
+
+The same logs your harness produces in production (via the [stableprefix](../stableprefix/) tracker or your own logging in the run log format) can be monitored for sudden cache regressions, such as a deploy that adds a timestamp to the system prompt.
+
+For each `(model, agent type)`, compute the read ratio per time window (for example hourly):
+
+```text
+ρ_w = Σ R / Σ T     over requests in window w
+```
+
+Run a one-sided CUSUM against a reference period with mean `μ0` and standard deviation `σ`:
+
+```text
+S_w = max( 0,  S_{w−1} + (μ0 − ρ_w − κ) )       alarm when S_w > h
+```
+
+Defaults: `κ = 0.5σ`, `h = 5σ`. When it alarms, the report lists the top break sections (3.6) in the alarm window, so the cause is usually visible straight away.
+
 ## 4. Quality metrics
 
 Quality is measured from **what the agent did**, using checks declared in the scenario. An LLM judge is optional and reported separately; it never overrides deterministic checks.
@@ -280,6 +344,25 @@ The candidate passes cost if the upper bound of the 95% CI of `M_C` is below 1.0
 | `FAIL (cost)` | Quality passes, cost fails |
 | `WARN` | Passes, but the byte-diff oracle found unexpected changes (`UC > 0`) or rebuild drift (`D > 0`) |
 | `N/A` | The adapter raised `NotSupported` for an event in the scenario |
+| `FAIL (regression)` | Only in comparison mode: the scenario regressed against the previous version (5.4), even if it passes on its own |
+
+### 5.4 Regression against a previous version
+
+In CI, a new version of a harness (or of a prompt, a library, or an SDK) is compared with the last accepted version on the same scenarios, with the same METHOD version and at least 5 runs each. The new version **regresses** if any of the following holds:
+
+| Check | Rule | Default margin |
+|---|---|---|
+| Cost | Upper bound of the 95% CI of `M_new − M_prev` > `δ_M` | 0.05 |
+| Cost per success | Upper bound of the 95% CI of `CPS_new / CPS_prev` > `1 + δ_CPS` | 0.10 |
+| Task success | Lower bound of the 95% CI of `s_new − s_prev` < `−δ_s` | 2 points |
+| Stale-tool calls | Upper bound of the 95% CI of `q_stale,new − q_stale,prev` > `δ_q` | 1 point |
+| New break source | A section appears among unexpected changes (3.7) or content breaks (3.6) that did not appear in the previous version | none allowed |
+| Robustness | `RS_new < RS_prev − δ_RS` | 10 points |
+| Degradation | `M(t)` newly flagged as degrading | none allowed |
+
+The **new break source** check is the most useful in practice. It catches the "someone added a date to the prompt" class of change on the first pull request, even before the cost difference is statistically clear.
+
+Improvements are reported too, using the same rules in the other direction, so you can see when a change actually helped.
 
 ## 6. Statistics
 
@@ -296,7 +379,8 @@ Every report includes:
 - METHOD version, scenario IDs and scenario versions
 - provider, surface, model, and date of the runs
 - support matrix version and price table version
-- per scenario: `M`, `RPW`, `K_e` by event type, breaks by class, break cost by section, `UC`, `D`, `CS`, all quality metrics with CIs, and the outcome
+- per scenario: `M`, `RPW`, `K_e` by event type, breaks by class, break cost by section, `UC`, `D`, `CS`, `CPS`, `WW`, the `M(t)` curve, `RS`, all quality metrics with CIs, and the outcome
+- in comparison mode: the regression table (5.4) and, when several strategies are compared, the cost–quality frontier
 - the run logs (or a link to them), so results can be re-scored and verified
 
 Reports are produced as JSON (machine-readable) and Markdown (human-readable).

@@ -1,4 +1,4 @@
-# harness-cache
+# cache_it
 
 **Prompt caching for AI agent harnesses: a benchmark, a reference library, and a design guide.**
 
@@ -92,7 +92,7 @@ These shape every decision in the project.
 ## Repository layout
 
 ```text
-harness-cache/
+cache_it/
 ├── README.md                 ← you are here
 ├── docs/
 │   └── design-guide.md       ← how to design a harness cache system

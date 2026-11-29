@@ -155,6 +155,26 @@ Events your harness doesn't support are reported as "not applicable", not as fai
 
 **Quality checked against end state, not opinions.** Where possible, quality is judged from what happened (did the agent call the right tool, was the file written, did it avoid the removed tool), not by an LLM judge. An optional judge is available for open-ended tasks and is reported separately.
 
+## Advanced metrics and regression testing
+
+Beyond the core scorecards, cachebench reports metrics that matter once a harness is in production ([METHOD §3.11](METHOD.md#311-advanced-metrics)):
+
+| Metric | Question it answers |
+|---|---|
+| **Cost per successful task** | What does one *successful* outcome cost? It can't be improved by failing cheaply. |
+| **Wasted writes** | What share of cache writes is never read back? |
+| **Savings over session length** | Does caching hold up in long sessions, or degrade as they grow? |
+| **Robustness score** | Does the result survive shuffled events and idle gaps near the TTL? |
+| **Cost–quality frontier** | Among several strategies, which ones aren't strictly worse than another? |
+| **Production drift** | Did the cache read ratio drop suddenly in live traffic (for example after a deploy)? |
+
+**Regression mode** compares a new version of your harness with the last accepted one and fails the build if cost, cost per success, quality, stale-tool calls or robustness got meaningfully worse, or if a **new source of cache breaks** appears ([METHOD §5.4](METHOD.md#54-regression-against-a-previous-version)):
+
+```bash
+cachebench run   --adapter my_harness:Adapter --out runs/v2/
+cachebench check --candidate runs/v2/ --previous runs/v1/      # exits non-zero on regression
+```
+
 ## Reading a report
 
 A report has one row per scenario:
@@ -198,7 +218,7 @@ Planned for the first release: cachebench results for several public harnesses a
 2. Reference implementation: runner, recording transport, scorecards, report
 3. v0 scenario set with fixtures
 4. Reference results for public harnesses
-5. Event fuzzing and CI mode (`cachebench check --against baseline.json`)
+5. Event fuzzing, regression mode (`cachebench check`) and production drift monitoring
 
 ## Related
 

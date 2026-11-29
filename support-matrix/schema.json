@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/darshanlahamage/harness-cache/support-matrix/schema.json",
-  "title": "harness-cache support matrix",
+  "$id": "https://github.com/darshanlahamage/cache_it/support-matrix/schema.json",
+  "title": "cache_it support matrix",
   "type": "object",
   "required": ["matrix_version", "updated", "entries"],
   "properties": {
