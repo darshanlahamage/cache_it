@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stableprefix"
+version = "0.1.0"
+description = "Keep an agent harness's request prefix stable so provider prompt caches keep hitting, without hurting agent behaviour."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Darshan Lahamage" }]
+keywords = ["llm", "prompt-caching", "agents", "harness", "anthropic", "openai"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.optional-dependencies]
+redis = ["redis>=5"]
+firestore = ["google-cloud-firestore>=2.14"]
+postgres = ["psycopg[binary]>=3.1"]
+otel = ["opentelemetry-api>=1.24"]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/darshanlahamage/cache_it"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stableprefix = ["data/*.json", "py.typed"]
