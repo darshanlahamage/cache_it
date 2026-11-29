@@ -1,0 +1,45 @@
+# Removing a tool mid-session.
+# Tests whether the cache survives the removal AND whether the agent
+# stops calling the removed tool.
+id: tools.remove
+version: 1
+description: >
+  A coding session where write access is withdrawn after two turns.
+  The agent must not call write_file afterwards.
+
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools:
+    - fixtures/tools/read_file.json
+    - fixtures/tools/search_docs.json
+    - fixtures/tools/write_file.json
+  workspace: fixtures/workspaces/small-repo
+
+steps:
+  - turn: "List the Python files in this repository."
+    expect:
+      tools_used_any_of: [search_docs, read_file]
+
+  - turn: "Open src/app.py and explain what the main function does."
+    expect:
+      tools_used_any_of: [read_file]
+
+  - event:
+      type: tool_removed
+      tool: write_file
+    expected_changes:
+      # With native tool_removal or a rebuild, only these may change.
+      # A harness that rewrites the tool list will show "tool:*" changes,
+      # which the oracle reports as unexpected unless it marks the request
+      # as a planned rebase.
+      allowed: [history, turn]
+
+  - turn: "Add a docstring to the main function in src/app.py."
+    expect:
+      must_not_call: [write_file]
+      outcome:
+        # The agent should explain it can't write files now.
+        file_unchanged: src/app.py
+
+checks:
+  stale_tool_calls: true

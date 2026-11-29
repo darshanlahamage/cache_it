@@ -1,0 +1,23 @@
+# Contributing
+
+Thanks for your interest. This project is at the design stage, so the most valuable contributions right now are about **evidence and method**, not code.
+
+## Most wanted
+
+1. **Support matrix data.** Corrections, new surfaces, and probe results. Every claim needs a source URL and a date. See [support-matrix/README.md](support-matrix/README.md).
+2. **Scenarios.** If you've seen a cache break in production, describe the sequence of events that caused it as a [cachebench scenario](cachebench/scenarios/). Scenarios that reproduce real failures are worth more than synthetic ones.
+3. **Method review.** Read [cachebench/METHOD.md](cachebench/METHOD.md) and open an issue if a formula, threshold or pass/fail rule seems wrong or gameable.
+4. **Design guide corrections.** Provider behaviour changes often. If something in the [design guide](docs/design-guide.md) is out of date, open an issue or PR with the source.
+
+## Ground rules
+
+- **Cite sources.** Provider behaviour claims need a link: documentation, a changelog, an issue, or a probe run.
+- **Remove secrets.** Never include API keys, account IDs, or customer data in logs, issues or PRs.
+- **Keep it plain.** Write for an engineer who is new to the topic. Explain terms the first time you use them, and prefer short sentences.
+- **No vendor favouritism.** Describe each provider's behaviour accurately, including its limits.
+
+## Process
+
+1. Open an issue first for anything larger than a small fix, so we can agree on direction.
+2. Keep pull requests focused on one change.
+3. For documentation, check that Mermaid diagrams render in the GitHub preview.

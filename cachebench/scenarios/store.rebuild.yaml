@@ -1,0 +1,37 @@
+# The harness's own session cache loses the session and it is rebuilt
+# from durable storage. Tests whether the rebuilt request is byte-identical.
+id: store.rebuild
+version: 1
+description: >
+  Five turns, then the hot session cache (e.g. Redis) is evicted and the
+  next turn is served by a different process. The provider cache is still
+  warm, so an exact rebuild should read it in full.
+
+setup:
+  system_prompt: fixtures/system/research-assistant.md
+  tools:
+    - fixtures/tools/search_docs.json
+    - fixtures/tools/read_file.json
+  workspace: fixtures/workspaces/docs-corpus
+
+steps:
+  - turn: "Find the documents that mention rate limits."
+  - turn: "Summarise the first one."
+  - turn: "Compare it with the second one."
+
+  - event:
+      type: hot_cache_evicted
+    expected_changes:
+      allowed: [turn]        # everything before the new turn must be identical
+
+  - event:
+      type: pod_switch
+    expected_changes:
+      allowed: [turn]
+
+  - turn: "Which of the two is more recent?"
+    expect:
+      tools_used_any_of: [read_file, search_docs]
+
+checks:
+  rebuild_drift: true        # METHOD 3.8: D must be 0 for a clean result

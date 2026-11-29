@@ -1,0 +1,45 @@
+# Idle gaps just below and just above the provider cache lifetime.
+# Gap lengths are expressed relative to the measured TTL from the
+# support matrix, so the same scenario works across providers.
+id: ttl.idle
+version: 1
+description: >
+  A session with one pause inside the cache lifetime and one pause past it.
+  Tests expiry handling, keepalive policy, and whether deferred work
+  (pending tool changes, compaction) is applied at the rebase point.
+
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools:
+    - fixtures/tools/read_file.json
+    - fixtures/tools/search_docs.json
+
+steps:
+  - turn: "Read README.md and list the setup steps."
+
+  - event:
+      type: idle
+      duration: 0.8 * provider_ttl      # should still hit
+    expected_changes:
+      allowed: [turn]
+
+  - turn: "Which of those steps need network access?"
+
+  - event:
+      type: tool_added
+      tool: fixtures/tools/run_shell.json
+    expected_changes:
+      allowed: [history, turn]
+
+  - event:
+      type: idle
+      duration: 1.5 * provider_ttl      # past expiry: a rebase point
+    expected_changes:
+      # The cache is cold anyway, so folding the pending tool into the
+      # tool list here is the correct, free moment to do it.
+      allowed: [tools, system, history, turn]
+      rebase_expected: true
+
+  - turn: "Run the test command and tell me if it passes."
+    expect:
+      tools_used_any_of: [run_shell]
