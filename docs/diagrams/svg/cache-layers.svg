@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-label="The six cache layers in an agent harness: five you own and the provider&#x27;s prompt cache">
+<title>The six cache layers in an agent harness: five you own and the provider&#x27;s prompt cache</title>
+<rect width="960" height="440" rx="16" fill="#FFFFFF"/>
+<rect x="200.0" y="20.0" width="520.0" height="360.0" rx="14" fill="#F8F7FE" stroke="#B7B2EE" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="216.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4A4499" text-anchor="start" dominant-baseline="central">Caches you own</text>
+<rect x="752.0" y="92.0" width="186.0" height="200.0" rx="14" fill="#F6FAFE" stroke="#9CC3EC" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="768.0" y="110.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2D5C8E" text-anchor="start" dominant-baseline="central">Provider owns</text>
+<rect x="24.0" y="150.0" width="140.0" height="70.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="222.0" y="56.0" width="222.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="478.0" y="56.0" width="222.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="222.0" y="150.0" width="222.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="478.0" y="150.0" width="222.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="222.0" y="244.0" width="478.0" height="70.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="770.0" y="132.0" width="150.0" height="120.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<path d="M 446.0 91.0 L 475.0 91.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 164.0 185.0 L 198.0 185.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 94.0 220.0 L 94.0 415.0 L 845.0 415.0 L 845.0 255.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="94.0" y="173.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Harness</text>
+<text x="94.0" y="197.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">reads &amp; writes B–F</text>
+<text x="333.0" y="79.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">B · Hot session cache</text>
+<text x="333.0" y="102.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">Redis / in-memory</text>
+<text x="589.0" y="79.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">C · Durable session log</text>
+<text x="589.0" y="102.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">Firestore / Postgres / object store</text>
+<text x="333.0" y="173.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">D · Tool-result cache</text>
+<text x="333.0" y="196.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">deterministic, read-only tools</text>
+<text x="589.0" y="173.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">E · Retrieval &amp; embeddings</text>
+<text x="589.0" y="196.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">search results, vectors</text>
+<text x="461.0" y="267.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">F · Response / semantic cache</text>
+<text x="461.0" y="290.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">use with care: rarely safe for agent steps</text>
+<text x="460.0" y="350.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#4A4499" text-anchor="middle" dominant-baseline="central">Rebuilds from C must reproduce the exact bytes, or A misses.</text>
+<text x="845.0" y="172.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">A · Prompt cache</text>
+<text x="845.0" y="195.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">you control only the</text>
+<text x="845.0" y="211.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">bytes</text>
+<path d="M 475.0 91.0 L 466.0 86.5 L 466.0 95.5 Z" fill="#5B6573"/>
+<path d="M 446.0 91.0 L 455.0 95.5 L 455.0 86.5 Z" fill="#5B6573"/>
+<path d="M 198.0 185.0 L 189.0 180.5 L 189.0 189.5 Z" fill="#5B6573"/>
+<path d="M 845.0 255.0 L 840.5 264.0 L 849.5 264.0 Z" fill="#5B6573"/>
+<rect x="426.8" y="405.0" width="86.3" height="20" rx="10" fill="#FFFFFF"/>
+<text x="470.0" y="415.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">request bytes</text>
+</svg>

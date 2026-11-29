@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="290" viewBox="0 0 960 290" role="img" aria-label="How a cachebench run works, from scenario to verdict">
+<title>How a cachebench run works, from scenario to verdict</title>
+<rect width="960" height="290" rx="16" fill="#FFFFFF"/>
+<rect x="20.0" y="130.0" width="140.0" height="64.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="186.0" y="130.0" width="130.0" height="64.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="342.0" y="130.0" width="150.0" height="64.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="342.0" y="24.0" width="150.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="518.0" y="130.0" width="130.0" height="64.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="676.0" y="82.0" width="150.0" height="58.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="676.0" y="184.0" width="150.0" height="58.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="848.0" y="121.0" width="96.0" height="80.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 160.0 162.0 L 183.0 162.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 316.0 162.0 L 339.0 162.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 492.0 162.0 L 515.0 162.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 417.0 128.0 L 417.0 81.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 648.0 150.0 L 660.0 150.0 L 660.0 111.0 L 673.0 111.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 648.0 174.0 L 660.0 174.0 L 660.0 213.0 L 673.0 213.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 826.0 111.0 L 837.0 111.0 L 837.0 147.0 L 845.0 147.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 826.0 213.0 L 837.0 213.0 L 837.0 175.0 L 845.0 175.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="90.0" y="150.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Scenario</text>
+<text x="90.0" y="174.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">YAML event script</text>
+<text x="251.0" y="150.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Adapter</text>
+<text x="251.0" y="174.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">3 methods</text>
+<text x="417.0" y="150.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Your harness</text>
+<text x="417.0" y="174.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">unchanged</text>
+<text x="417.0" y="51.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Provider API</text>
+<text x="583.0" y="150.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Run log</text>
+<text x="583.0" y="174.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">requests + usage</text>
+<text x="751.0" y="111.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Cache scorecard</text>
+<text x="751.0" y="213.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Quality scorecard</text>
+<text x="896.0" y="149.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Verdict</text>
+<text x="896.0" y="173.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2C7560" text-anchor="middle" dominant-baseline="central">+ report</text>
+<path d="M 183.0 162.0 L 174.0 157.5 L 174.0 166.5 Z" fill="#5B6573"/>
+<path d="M 339.0 162.0 L 330.0 157.5 L 330.0 166.5 Z" fill="#5B6573"/>
+<path d="M 515.0 162.0 L 506.0 157.5 L 506.0 166.5 Z" fill="#5B6573"/>
+<path d="M 417.0 81.0 L 412.5 90.0 L 421.5 90.0 Z" fill="#5B6573"/>
+<path d="M 417.0 128.0 L 421.5 119.0 L 412.5 119.0 Z" fill="#5B6573"/>
+<path d="M 673.0 111.0 L 664.0 106.5 L 664.0 115.5 Z" fill="#5B6573"/>
+<path d="M 673.0 213.0 L 664.0 208.5 L 664.0 217.5 Z" fill="#5B6573"/>
+<path d="M 845.0 147.0 L 836.0 142.5 L 836.0 151.5 Z" fill="#5B6573"/>
+<path d="M 845.0 175.0 L 836.0 170.5 L 836.0 179.5 Z" fill="#5B6573"/>
+<text x="480.0" y="270.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">Cost is computed from the log (no extra API calls); quality from what the agent actually did.</text>
+</svg>

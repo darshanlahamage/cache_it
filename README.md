@@ -25,35 +25,7 @@ This project gives you tools and guidance for both.
 
 ## What breaks the cache
 
-```mermaid
-flowchart TB
-  A["Tool, MCP server, skill or<br/>subagent added or removed"]
-  B["Changing value in the prompt<br/>(timestamp, request ID)"]
-  C["Session rebuilt from storage<br/>with slightly different bytes"]
-  D["Compaction or context editing<br/>rewrites old history"]
-  subgraph REQ["Request sent on every turn: cached from left to right"]
-    T["1 · Tools"]
-    S["2 · System prompt"]
-    H["3 · History"]
-    N["4 · New turn"]
-  end
-  A -. breaks .-> T
-  B -. breaks .-> S
-  C -. breaks .-> H
-  D -. breaks .-> H
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class A,B,C,D problem
-  class T,S,H req
-  class N good
-  style REQ fill:#F7FAFE,stroke:#85B7EB,color:#0C447C
-```
+<p align="center"><img src="docs/diagrams/png/what-breaks-the-cache.png" width="900" alt="Four events that break the prompt cache, and which part of the request each one changes"></p>
 
 A change at any position invalidates the cache **for that position and everything to its right**. Tools come first, so adding one tool mid-session throws away the cached system prompt and the entire conversation.
 
@@ -68,32 +40,7 @@ A change at any position invalidates the cache **for that position and everythin
 
 ### How the pieces fit together
 
-```mermaid
-flowchart TB
-  G["Design guide<br/>(how to build it)"]
-  M["Support matrix<br/>(what each provider supports)"]
-  L["stableprefix<br/>(reference implementation)"]
-  B["cachebench<br/>(how to measure it)"]
-  YH["Your harness"]
-
-  G --> YH
-  M --> L
-  M --> B
-  L -. optional .-> YH
-  B -->|"scores cost + quality"| YH
-  B -->|"scores"| L
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class G,M neutral
-  class L,B part
-  class YH req
-```
+<p align="center"><img src="docs/diagrams/png/how-the-pieces-fit.png" width="900" alt="How the design guide, support matrix, stableprefix and cachebench relate to your harness"></p>
 
 - The **design guide** tells you what to build.
 - **cachebench** tells you whether what you built works, whether you used `stableprefix` or not.

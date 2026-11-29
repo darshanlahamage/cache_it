@@ -40,66 +40,13 @@ cachebench aims to be the **reference method**: a fixed set of realistic scenari
 
 ## What it measures
 
-```mermaid
-flowchart LR
-  subgraph COST["Cache scorecard"]
-    C1["Cost multiplier"]
-    C2["Cache kept per event"]
-    C3["Reads per write"]
-    C4["Break causes"]
-  end
-  subgraph QUAL["Quality scorecard"]
-    Q1["Task success"]
-    Q2["Correct tool chosen"]
-    Q3["Calls to unavailable tools"]
-    Q4["Invalid tool calls"]
-  end
-  COST --> V["Verdict"]
-  QUAL --> V
-  BASE["Baseline run:<br/>full rebuild every turn"] --> V
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class C1,C2,C3,C4 req
-  class Q1,Q2,Q3,Q4 part
-  class V good
-  class BASE neutral
-  style COST fill:#F7FAFE,stroke:#85B7EB,color:#0C447C
-  style QUAL fill:#F8F7FE,stroke:#AFA9EC,color:#3C3489
-```
+<p align="center"><img src="../docs/diagrams/png/cachebench-scorecards.png" width="900" alt="cachebench scores cost and quality together against a baseline to produce a verdict"></p>
 
 Every result is reported as a pair, cost and quality, against a **baseline** run of the same harness that rebuilds the full request on every turn. The baseline is always correct and always expensive, so it is the quality reference. Exact formulas are in [METHOD.md](METHOD.md).
 
 ## How it works
 
-```mermaid
-flowchart LR
-  S["Scenario<br/>(YAML event script)"] --> A["Adapter<br/>(3 methods)"]
-  A --> H["Your harness<br/>(unchanged)"]
-  H --> P["Provider API"]
-  H --> L["Run log<br/>(requests + usage)"]
-  L --> CS["Cache scorecard"]
-  L --> QS["Quality scorecard"]
-  CS --> V["Verdict + report"]
-  QS --> V
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class S,A,CS,QS part
-  class H,L neutral
-  class P req
-  class V good
-```
+<p align="center"><img src="../docs/diagrams/png/cachebench-flow.png" width="900" alt="How a cachebench run works, from scenario to verdict"></p>
 
 1. A **scenario** is a script of user turns and **events**: a tool added, an MCP server connected, the hot session cache evicted, an idle gap longer than the cache TTL, a compaction, and so on.
 2. The **adapter** is a small piece of code you write that lets cachebench drive your harness. It has three methods (below). Your harness code stays as it is.

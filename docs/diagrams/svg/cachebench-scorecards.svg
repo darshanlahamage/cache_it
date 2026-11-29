@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" role="img" aria-label="cachebench scores cost and quality together against a baseline to produce a verdict">
+<title>cachebench scores cost and quality together against a baseline to produce a verdict</title>
+<rect width="960" height="360" rx="16" fill="#FFFFFF"/>
+<rect x="30.0" y="20.0" width="300.0" height="270.0" rx="14" fill="#F6FAFE" stroke="#9CC3EC" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="46.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2D5C8E" text-anchor="start" dominant-baseline="central">Cache scorecard</text>
+<rect x="350.0" y="20.0" width="300.0" height="270.0" rx="14" fill="#F8F7FE" stroke="#B7B2EE" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="366.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4A4499" text-anchor="start" dominant-baseline="central">Quality scorecard</text>
+<rect x="50.0" y="50.0" width="260.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="50.0" y="108.0" width="260.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="50.0" y="166.0" width="260.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="50.0" y="224.0" width="260.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="370.0" y="50.0" width="260.0" height="50.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="370.0" y="108.0" width="260.0" height="50.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="370.0" y="166.0" width="260.0" height="50.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="370.0" y="224.0" width="260.0" height="50.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="700.0" y="30.0" width="240.0" height="70.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="700.0" y="160.0" width="240.0" height="96.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 820.0 100.0 L 820.0 157.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 650.0 190.0 L 697.0 190.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 180.0 290.0 L 180.0 325.0 L 675.0 325.0 L 675.0 232.0 L 697.0 232.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="180.0" y="64.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Cost multiplier</text>
+<text x="180.0" y="86.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">cost vs caching off</text>
+<text x="180.0" y="122.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Cache kept per event</text>
+<text x="180.0" y="144.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">after each tool change, rebuild…</text>
+<text x="180.0" y="180.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Reads per write</text>
+<text x="180.0" y="202.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">are writes ever read back?</text>
+<text x="180.0" y="238.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Break causes</text>
+<text x="180.0" y="260.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">which section, what it cost</text>
+<text x="500.0" y="64.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Task success</text>
+<text x="500.0" y="86.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">end-state checks</text>
+<text x="500.0" y="122.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Correct tool chosen</text>
+<text x="500.0" y="144.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">tool-selection accuracy</text>
+<text x="500.0" y="180.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Calls to removed tools</text>
+<text x="500.0" y="202.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">stale or unavailable tools</text>
+<text x="500.0" y="238.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Invalid tool calls</text>
+<text x="500.0" y="260.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">unknown names, bad arguments</text>
+<text x="820.0" y="45.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Baseline run</text>
+<text x="820.0" y="69.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">same harness, rebuilds on every</text>
+<text x="820.0" y="85.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">change</text>
+<text x="820.0" y="196.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Verdict</text>
+<text x="820.0" y="220.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2C7560" text-anchor="middle" dominant-baseline="central">PASS only if cheaper and no worse</text>
+<path d="M 820.0 157.0 L 824.5 148.0 L 815.5 148.0 Z" fill="#5B6573"/>
+<rect x="768.0" y="118.5" width="103.9" height="20" rx="10" fill="#FFFFFF"/>
+<text x="820.0" y="128.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">quality reference</text>
+<path d="M 697.0 190.0 L 688.0 185.5 L 688.0 194.5 Z" fill="#5B6573"/>
+<path d="M 697.0 232.0 L 688.0 227.5 L 688.0 236.5 Z" fill="#5B6573"/>
+</svg>

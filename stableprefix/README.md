@@ -26,30 +26,7 @@ Everything in the library serves that one guarantee. It is split into four parts
 | [**Layout check**](#3-layout-check) | Timestamps, IDs, or unsorted lists leak into the cached part of the request | Always. This is the cheapest part to adopt. |
 | [**Cache tracker**](#4-cache-tracker) | Cache misses are silent, and you can't tell what changed or what it cost | Always, and especially on surfaces without native cache diagnostics |
 
-```mermaid
-flowchart LR
-  H["Harness turn"] --> CL["Capability ledger<br/>tools / skills / agents"]
-  H --> SS["Session store<br/>exact history bytes"]
-  CL --> R["Request assembly"]
-  SS --> R
-  R --> LC["Layout check"]
-  LC --> P["Provider API"]
-  P --> CT["Cache tracker"]
-  CT --> SS
-  CT --> O["Logs / metrics / CI"]
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class CL,SS,LC,CT part
-  class H,R neutral
-  class P req
-  class O good
-```
+<p align="center"><img src="../docs/diagrams/png/stableprefix-parts.png" width="900" alt="The four parts of stableprefix and where they sit in a harness turn"></p>
 
 Request assembly stays in your harness. stableprefix gives you the pieces in a stable, verified form and checks the result. It never sends requests itself.
 
@@ -69,35 +46,7 @@ Harnesses keep the live conversation in a fast store and the durable record else
 - Writes go to the durable backend first, then the hot backend. Appends are idempotent by `(session_id, seq)`.
 - Each session records a `renderer_version`. A renderer upgrade is applied only at a rebase point (see [capability ledger](#rebase-points)).
 
-```mermaid
-sequenceDiagram
-  box rgb(241,239,232) Harness
-    participant H as Harness
-  end
-  box rgb(238,237,254) stableprefix
-    participant S as SessionStore
-  end
-  box rgb(230,241,251) Storage
-    participant Hot as Hot backend
-    participant Dur as Durable backend
-  end
-  H->>S: load(session_id)
-  S->>Hot: get
-  alt hit
-    Hot-->>S: blocks + head hash
-  else miss
-    S->>Dur: read blocks in order
-    Dur-->>S: blocks + hash chain
-    rect rgb(250,238,218)
-      S->>S: verify chain
-    end
-    S->>Hot: warm
-  end
-  S-->>H: verified blocks
-  H->>S: append(session_id, new_blocks)
-  S->>Dur: write (idempotent)
-  S->>Hot: write
-```
+<p align="center"><img src="../docs/diagrams/png/session-store-sequence.png" width="900" alt="SessionStore load and append: hot hit, or durable read with hash-chain verification"></p>
 
 ### API sketch
 
@@ -137,34 +86,7 @@ The obvious workaround, keeping the old tool list and adding a note at the end, 
 
 The ledger records capability events for a session and decides, per event, how to express it in the next request, using the [support matrix](../support-matrix/) for the target provider, surface and model:
 
-```mermaid
-flowchart TD
-  E["Capability event"] --> N{"Native positional change<br/>supported here?"}
-  N -- yes --> NAT["Emit native block<br/>(tool_addition / tool_removal)"]
-  N -- no --> M{"Masking<br/>supported?"}
-  M -- yes --> MASK["Keep tool declared,<br/>update allowed_tools"]
-  M -- no --> K{"Removal or<br/>permission downgrade?"}
-  K -- yes --> RB["Rebuild prefix now"]
-  K -- no --> NOTE["Tail note with schema +<br/>enable in executor"]
-  NOTE --> TH{"Pending changes<br/>> max_pending?"}
-  TH -- yes --> RB2["Rebuild prefix"]
-  TH -- no --> KEEP["Keep prefix"]
-  NAT --> KEEP
-  MASK --> KEEP
-
-  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
-  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
-  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
-  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
-  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
-  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
-  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
-  class E neutral
-  class N,M,K,TH decide
-  class NAT,MASK,NOTE part
-  class RB,RB2 costly
-  class KEEP good
-```
+<p align="center"><img src="../docs/diagrams/png/ledger-decision.png" width="900" alt="How the stableprefix ledger expresses a capability change"></p>
 
 `plan_next_request()` returns a `Plan`:
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250" role="img" aria-label="Lay out the request from least to most frequently changing content, with breakpoints at tier boundaries">
+<title>Lay out the request from least to most frequently changing content, with breakpoints at tier boundaries</title>
+<rect width="960" height="250" rx="16" fill="#FFFFFF"/>
+<rect x="30.0" y="30.0" width="170.0" height="96.0" rx="10" fill="#0E4077" stroke="#0E4077" stroke-width="1.2"/>
+<rect x="212.0" y="30.0" width="170.0" height="96.0" rx="10" fill="#1D5FA8" stroke="#1D5FA8" stroke-width="1.2"/>
+<rect x="394.0" y="30.0" width="170.0" height="96.0" rx="10" fill="#4A8FD9" stroke="#3B7EC8" stroke-width="1.2"/>
+<rect x="576.0" y="30.0" width="170.0" height="96.0" rx="10" fill="#CFE2F7" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="758.0" y="30.0" width="170.0" height="96.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 30.0 210.0 L 925.0 210.0" fill="none" stroke="#9A988F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="115.0" y="57.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#CFE1F5" text-anchor="middle" dominant-baseline="central">TIER 1</text>
+<text x="115.0" y="73.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">Tool definitions</text>
+<text x="115.0" y="96.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#CFE1F5" text-anchor="middle" dominant-baseline="central">changes rarely</text>
+<text x="297.0" y="57.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#D6E6F7" text-anchor="middle" dominant-baseline="central">TIER 2</text>
+<text x="297.0" y="73.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">Static system prompt</text>
+<text x="297.0" y="96.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#D6E6F7" text-anchor="middle" dominant-baseline="central">changes on deploy</text>
+<text x="479.0" y="57.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#EAF2FC" text-anchor="middle" dominant-baseline="central">TIER 3</text>
+<text x="479.0" y="73.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">Session context</text>
+<text x="479.0" y="96.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#EAF2FC" text-anchor="middle" dominant-baseline="central">project files, memory</text>
+<text x="661.0" y="57.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#3B628C" text-anchor="middle" dominant-baseline="central">TIER 4</text>
+<text x="661.0" y="73.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Conversation history</text>
+<text x="661.0" y="96.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#3B628C" text-anchor="middle" dominant-baseline="central">grows every turn</text>
+<text x="843.0" y="57.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#2C7560" text-anchor="middle" dominant-baseline="central">TIER 5</text>
+<text x="843.0" y="73.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">New turn</text>
+<text x="843.0" y="96.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#2C7560" text-anchor="middle" dominant-baseline="central">+ volatile values (date…)</text>
+<circle cx="206.0" cy="146.0" r="10" fill="#D08A1F"/>
+<text x="206.0" y="147.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">1</text>
+<circle cx="388.0" cy="146.0" r="10" fill="#D08A1F"/>
+<text x="388.0" y="147.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">2</text>
+<circle cx="570.0" cy="146.0" r="10" fill="#D08A1F"/>
+<text x="570.0" y="147.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">3</text>
+<circle cx="752.0" cy="146.0" r="10" fill="#D08A1F"/>
+<text x="752.0" y="147.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">4</text>
+<text x="30.0" y="172.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#85591A" text-anchor="start" dominant-baseline="central">Cache breakpoints (Anthropic allows 4): after each stable tier, and on the last message</text>
+<path d="M 925.0 210.0 L 916.0 205.5 L 916.0 214.5 Z" fill="#9A988F"/>
+<text x="30.0" y="228.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central">most stable · cached first</text>
+<text x="925.0" y="228.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="end" dominant-baseline="central">changes most · sent last</text>
+</svg>

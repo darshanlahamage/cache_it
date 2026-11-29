@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="566" viewBox="0 0 960 566" role="img" aria-label="How the stableprefix ledger expresses a capability change">
+<title>How the stableprefix ledger expresses a capability change</title>
+<rect width="960" height="566" rx="16" fill="#FFFFFF"/>
+<rect x="360.0" y="20.0" width="240.0" height="48.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="330.0" y="100.0" width="300.0" height="58.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="700.0" y="100.0" width="240.0" height="58.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<path d="M 480.0 68.0 L 480.0 97.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 630.0 129.0 L 697.0 129.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="355.0" y="200.0" width="250.0" height="52.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="700.0" y="197.0" width="240.0" height="58.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<path d="M 480.0 158.0 L 480.0 197.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 605.0 226.0 L 697.0 226.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="355.0" y="292.0" width="250.0" height="52.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="30.0" y="289.0" width="250.0" height="58.0" rx="10" fill="#FDEDED" stroke="#DD4F4F" stroke-width="1.2"/>
+<path d="M 480.0 252.0 L 480.0 289.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 355.0 318.0 L 283.0 318.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="330.0" y="384.0" width="300.0" height="58.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<path d="M 480.0 344.0 L 480.0 381.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="330.0" y="482.0" width="300.0" height="58.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<path d="M 480.0 442.0 L 480.0 479.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30.0" y="482.0" width="250.0" height="58.0" rx="10" fill="#FDEDED" stroke="#DD4F4F" stroke-width="1.2"/>
+<rect x="700.0" y="482.0" width="240.0" height="58.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 330.0 511.0 L 283.0 511.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 630.0 511.0 L 697.0 511.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 940.0 129.0 L 952.0 129.0 L 952.0 511.0 L 943.0 511.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 820.0 255.0 L 820.0 479.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="480.0" y="44.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Capability change event</text>
+<text x="480.0" y="120.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Native positional change supported for this</text>
+<text x="480.0" y="137.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">model + surface?</text>
+<text x="820.0" y="117.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Use native block</text>
+<text x="820.0" y="141.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">tool_addition / tool_removal</text>
+<path d="M 480.0 97.0 L 484.5 88.0 L 475.5 88.0 Z" fill="#5B6573"/>
+<path d="M 697.0 129.0 L 688.0 124.5 L 688.0 133.5 Z" fill="#5B6573"/>
+<rect x="648.0" y="119.0" width="31.0" height="20" rx="10" fill="#FFFFFF"/>
+<text x="663.5" y="129.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1D9E75" text-anchor="middle" dominant-baseline="central">yes</text>
+<text x="480.0" y="226.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Masking supported?</text>
+<text x="820.0" y="214.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Keep tool declared</text>
+<text x="820.0" y="238.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">update allowed_tools</text>
+<path d="M 480.0 197.0 L 484.5 188.0 L 475.5 188.0 Z" fill="#5B6573"/>
+<rect x="485.2" y="169.0" width="25.7" height="20" rx="10" fill="#FFFFFF"/>
+<text x="498.0" y="179.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">no</text>
+<path d="M 697.0 226.0 L 688.0 221.5 L 688.0 230.5 Z" fill="#5B6573"/>
+<rect x="635.5" y="216.0" width="31.0" height="20" rx="10" fill="#FFFFFF"/>
+<text x="651.0" y="226.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1D9E75" text-anchor="middle" dominant-baseline="central">yes</text>
+<text x="480.0" y="309.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Removal or permission</text>
+<text x="480.0" y="326.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">downgrade?</text>
+<text x="155.0" y="306.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6E1A1A" text-anchor="middle" dominant-baseline="central">Rebuild the prefix now</text>
+<text x="155.0" y="330.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9E3B3B" text-anchor="middle" dominant-baseline="central">pay one cache miss; always correct</text>
+<path d="M 480.0 289.0 L 484.5 280.0 L 475.5 280.0 Z" fill="#5B6573"/>
+<rect x="485.2" y="262.0" width="25.7" height="20" rx="10" fill="#FFFFFF"/>
+<text x="498.0" y="272.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">no</text>
+<path d="M 283.0 318.0 L 292.0 322.5 L 292.0 313.5 Z" fill="#5B6573"/>
+<rect x="303.5" y="308.0" width="31.0" height="20" rx="10" fill="#FFFFFF"/>
+<text x="319.0" y="318.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#DD4F4F" text-anchor="middle" dominant-baseline="central">yes</text>
+<text x="480.0" y="401.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Add a note at the end</text>
+<text x="480.0" y="425.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">with the tool&#x27;s input schema; enable in executor</text>
+<path d="M 480.0 381.0 L 484.5 372.0 L 475.5 372.0 Z" fill="#5B6573"/>
+<rect x="487.6" y="354.0" width="80.9" height="20" rx="10" fill="#FFFFFF"/>
+<text x="528.0" y="364.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">no (addition)</text>
+<text x="480.0" y="502.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Pending notes since last rebuild above the</text>
+<text x="480.0" y="519.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">threshold?</text>
+<path d="M 480.0 479.0 L 484.5 470.0 L 475.5 470.0 Z" fill="#5B6573"/>
+<text x="155.0" y="499.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6E1A1A" text-anchor="middle" dominant-baseline="central">Rebuild the prefix</text>
+<text x="155.0" y="523.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9E3B3B" text-anchor="middle" dominant-baseline="central">now, or at the next rebase point</text>
+<text x="820.0" y="511.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Keep the cache</text>
+<path d="M 283.0 511.0 L 292.0 515.5 L 292.0 506.5 Z" fill="#5B6573"/>
+<rect x="291.0" y="501.0" width="31.0" height="20" rx="10" fill="#FFFFFF"/>
+<text x="306.5" y="511.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#DD4F4F" text-anchor="middle" dominant-baseline="central">yes</text>
+<path d="M 697.0 511.0 L 688.0 506.5 L 688.0 515.5 Z" fill="#5B6573"/>
+<rect x="650.7" y="501.0" width="25.7" height="20" rx="10" fill="#FFFFFF"/>
+<text x="663.5" y="511.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#1D9E75" text-anchor="middle" dominant-baseline="central">no</text>
+<path d="M 943.0 511.0 L 952.0 515.5 L 952.0 506.5 Z" fill="#5B6573"/>
+<path d="M 820.0 479.0 L 824.5 470.0 L 815.5 470.0 Z" fill="#5B6573"/>
+</svg>

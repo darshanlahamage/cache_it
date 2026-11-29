@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="SessionStore load and append: hot hit, or durable read with hash-chain verification">
+<title>SessionStore load and append: hot hit, or durable read with hash-chain verification</title>
+<rect width="960" height="560" rx="16" fill="#FFFFFF"/>
+<line x1="110" y1="68" x2="110" y2="542" stroke="#B9B7AF" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="350" y1="68" x2="350" y2="542" stroke="#B9B7AF" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="590" y1="68" x2="590" y2="542" stroke="#B9B7AF" stroke-width="1.2" stroke-dasharray="4 4"/>
+<line x1="830" y1="68" x2="830" y2="542" stroke="#B9B7AF" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="250" y="158" width="690" height="214" rx="8" fill="none" stroke="#9A988F" stroke-width="1.1" stroke-dasharray="3 3"/>
+<path d="M 250 166 Q 250 158 258 158 L 279.840625 158 L 279.840625 172 L 271.840625 180 L 250 180 Z" fill="#F1F0EC" stroke="#9A988F" stroke-width="1.1"/>
+<line x1="250" y1="206" x2="940" y2="206" stroke="#9A988F" stroke-width="1.1" stroke-dasharray="3 3"/>
+<rect x="25.0" y="24.0" width="170.0" height="44.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
+<rect x="265.0" y="24.0" width="170.0" height="44.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="505.0" y="24.0" width="170.0" height="44.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="745.0" y="24.0" width="170.0" height="44.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<path d="M 110.0 104.0 L 346.0 104.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 350.0 138.0 L 586.0 138.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 590.0 192.0 L 354.0 192.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 350.0 240.0 L 826.0 240.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 830.0 274.0 L 354.0 274.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 354.0 298.0 L 392.0 298.0 L 392.0 320.0 L 356.0 320.0" fill="none" stroke="#D08A1F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 350.0 352.0 L 586.0 352.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 350.0 408.0 L 114.0 408.0" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 110.0 448.0 L 346.0 448.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 350.0 484.0 L 826.0 484.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 350.0 520.0 L 586.0 520.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="110.0" y="46.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Harness</text>
+<text x="350.0" y="46.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">SessionStore</text>
+<text x="590.0" y="46.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Hot backend</text>
+<text x="830.0" y="46.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Durable backend</text>
+<path d="M 346.0 104.0 L 337.0 99.5 L 337.0 108.5 Z" fill="#5B6573"/>
+<rect x="177.8" y="81.0" width="104.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="230.0" y="91.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">load(session_id)</text>
+<circle cx="122.0" cy="104.0" r="10" fill="#26251F"/>
+<text x="122.0" y="105.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">1</text>
+<path d="M 586.0 138.0 L 577.0 133.5 L 577.0 142.5 Z" fill="#5B6573"/>
+<rect x="454.9" y="115.0" width="30.3" height="20" rx="10" fill="#FFFFFF"/>
+<text x="470.0" y="125.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">get</text>
+<circle cx="362.0" cy="138.0" r="10" fill="#26251F"/>
+<text x="362.0" y="139.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">2</text>
+<text x="258.0" y="169.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="600" fill="#26251F" text-anchor="start" dominant-baseline="central">alt</text>
+<rect x="258.0" y="209.0" width="45.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="264.0" y="219.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central" font-style="italic">[miss]</text>
+<rect x="298.0" y="160.0" width="33.7" height="20" rx="10" fill="#FFFFFF"/>
+<text x="304.0" y="170.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central" font-style="italic">[hit]</text>
+<path d="M 354.0 192.0 L 363.0 196.5 L 363.0 187.5 Z" fill="#5B6573"/>
+<rect x="408.6" y="169.0" width="122.9" height="20" rx="10" fill="#FFFFFF"/>
+<text x="470.0" y="179.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">blocks + head hash</text>
+<circle cx="578.0" cy="192.0" r="10" fill="#26251F"/>
+<text x="578.0" y="193.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">3</text>
+<path d="M 826.0 240.0 L 817.0 235.5 L 817.0 244.5 Z" fill="#5B6573"/>
+<rect x="527.4" y="217.0" width="125.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="590.0" y="227.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">read blocks in order</text>
+<circle cx="362.0" cy="240.0" r="10" fill="#26251F"/>
+<text x="362.0" y="241.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">4</text>
+<path d="M 354.0 274.0 L 363.0 278.5 L 363.0 269.5 Z" fill="#5B6573"/>
+<rect x="527.4" y="251.0" width="125.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="590.0" y="261.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">blocks + hash chain</text>
+<circle cx="818.0" cy="274.0" r="10" fill="#26251F"/>
+<text x="818.0" y="275.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">5</text>
+<path d="M 356.0 320.0 L 365.0 324.5 L 365.0 315.5 Z" fill="#D08A1F"/>
+<rect x="400.0" y="299.0" width="161.9" height="20" rx="10" fill="#FFFFFF"/>
+<text x="406.0" y="309.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="start" dominant-baseline="central">verify chain (raise on drift)</text>
+<circle cx="338.0" cy="298.0" r="10" fill="#26251F"/>
+<text x="338.0" y="299.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">6</text>
+<path d="M 586.0 352.0 L 577.0 347.5 L 577.0 356.5 Z" fill="#5B6573"/>
+<rect x="448.1" y="329.0" width="43.8" height="20" rx="10" fill="#FFFFFF"/>
+<text x="470.0" y="339.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">warm</text>
+<circle cx="362.0" cy="352.0" r="10" fill="#26251F"/>
+<text x="362.0" y="353.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">7</text>
+<path d="M 114.0 408.0 L 123.0 412.5 L 123.0 403.5 Z" fill="#1D9E75"/>
+<rect x="148.3" y="385.0" width="163.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="230.0" y="395.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">verified, byte-exact blocks</text>
+<circle cx="338.0" cy="408.0" r="10" fill="#26251F"/>
+<text x="338.0" y="409.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">8</text>
+<path d="M 346.0 448.0 L 337.0 443.5 L 337.0 452.5 Z" fill="#5B6573"/>
+<rect x="136.3" y="425.0" width="187.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="230.0" y="435.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">append(session_id, messages)</text>
+<circle cx="122.0" cy="448.0" r="10" fill="#26251F"/>
+<text x="122.0" y="449.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">9</text>
+<path d="M 826.0 484.0 L 817.0 479.5 L 817.0 488.5 Z" fill="#5B6573"/>
+<rect x="498.4" y="461.0" width="183.3" height="20" rx="10" fill="#FFFFFF"/>
+<text x="590.0" y="471.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">write first (idempotent by seq)</text>
+<circle cx="362.0" cy="484.0" r="10" fill="#26251F"/>
+<text x="362.0" y="485.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">10</text>
+<path d="M 586.0 520.0 L 577.0 515.5 L 577.0 524.5 Z" fill="#5B6573"/>
+<rect x="449.9" y="497.0" width="40.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="470.0" y="507.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#26251F" text-anchor="middle" dominant-baseline="central">write</text>
+<circle cx="362.0" cy="520.0" r="10" fill="#26251F"/>
+<text x="362.0" y="521.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="600" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">11</text>
+</svg>

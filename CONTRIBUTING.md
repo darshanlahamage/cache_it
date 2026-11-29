@@ -29,4 +29,4 @@ pytest -q stableprefix/tests cachebench/tests tests
 
 1. Open an issue first for anything larger than a small fix, so we can agree on direction.
 2. Keep pull requests focused on one change.
-3. For documentation, check that Mermaid diagrams render in the GitHub preview.
+3. Diagrams are PNG images built from code. To change one, edit `docs/diagrams/build.py` and run `python docs/diagrams/build.py` (needs `rsvg-convert` and the Inter font). Commit both the `svg/` and `png/` output.

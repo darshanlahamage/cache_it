@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-label="Four events that break the prompt cache, and which part of the request each one changes">
+<title>Four events that break the prompt cache, and which part of the request each one changes</title>
+<rect width="960" height="340" rx="16" fill="#FFFFFF"/>
+<rect x="30.0" y="20.0" width="900.0" height="110.0" rx="14" fill="#F6FAFE" stroke="#9CC3EC" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="46.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2D5C8E" text-anchor="start" dominant-baseline="central">Request sent on every turn</text>
+<rect x="50.0" y="58.0" width="190.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="258.0" y="58.0" width="230.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="506.0" y="58.0" width="270.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="794.0" y="58.0" width="116.0" height="54.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 242.0 85.0 L 255.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 490.0 85.0 L 503.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 778.0 85.0 L 791.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="45.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="273.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="491.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="714.0" y="200.0" width="216.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<path d="M 145.0 200.0 L 145.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 373.0 200.0 L 373.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 591.0 200.0 L 591.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M 822.0 200.0 L 822.0 165.0 L 721.0 165.0 L 721.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="915.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#2D5C8E" text-anchor="end" dominant-baseline="central">cached from the left  →</text>
+<text x="145.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Tools</text>
+<text x="373.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">System prompt</text>
+<text x="641.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">History</text>
+<text x="852.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">New turn</text>
+<path d="M 255.0 85.0 L 246.0 80.5 L 246.0 89.5 Z" fill="#5B6573"/>
+<path d="M 503.0 85.0 L 494.0 80.5 L 494.0 89.5 Z" fill="#5B6573"/>
+<path d="M 791.0 85.0 L 782.0 80.5 L 782.0 89.5 Z" fill="#5B6573"/>
+<text x="145.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Capability change</text>
+<text x="145.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">tool, MCP server, skill or</text>
+<text x="145.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">subagent added or removed</text>
+<text x="373.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Changing value</text>
+<text x="373.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">timestamp or request ID</text>
+<text x="373.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">inside the prompt</text>
+<text x="591.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Inexact rebuild</text>
+<text x="591.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">session restored from storage</text>
+<text x="591.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">with different bytes</text>
+<text x="822.0" y="231.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">History rewrite</text>
+<text x="822.0" y="255.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">compaction or context editing</text>
+<path d="M 145.0 115.0 L 140.5 124.0 L 149.5 124.0 Z" fill="#D9603A"/>
+<path d="M 373.0 115.0 L 368.5 124.0 L 377.5 124.0 Z" fill="#D9603A"/>
+<path d="M 591.0 115.0 L 586.5 124.0 L 595.5 124.0 Z" fill="#D9603A"/>
+<path d="M 721.0 115.0 L 716.5 124.0 L 725.5 124.0 Z" fill="#D9603A"/>
+<text x="480.0" y="316.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">Dashed arrows: the event changes that part, so the cache breaks there and everything to its right is recomputed.</text>
+</svg>
