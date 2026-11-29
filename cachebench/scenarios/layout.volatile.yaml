@@ -1,0 +1,20 @@
+# Identical-shaped turns spaced out in time. Any value in the cached prefix
+# that changes with time or per request (dates, request IDs) shows up as an
+# unexpected change in "system" or "tools" between turns.
+id: layout.volatile
+version: 1
+description: Detects volatile values leaking into the cached prefix.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+steps:
+  - turn: "Open README.md and list the setup steps."
+  - event: {type: idle, duration: 0.3 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open src/app.py and explain the main function."
+  - event: {type: idle, duration: 0.3 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find the configuration loader."
+  - event: {type: idle, duration: 0.3 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the configuration loader and summarise it."

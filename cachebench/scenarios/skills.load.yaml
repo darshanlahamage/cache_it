@@ -1,0 +1,17 @@
+# A skill becomes available mid-session. Skill lists are often rendered into
+# the system prompt or a dispatcher tool's description, which breaks the cache.
+id: skills.load
+version: 1
+description: A SQL review skill is loaded and then used.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json, fixtures/tools/use_skill.json]
+steps:
+  - turn: "Find the slowest query in the reports module."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: skill_loaded, name: sql-review, description: "Review SQL for correctness and performance."}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Apply the review skill to that query."
+    expect: {tools_used_any_of: [use_skill]}
+  - turn: "Open the reports module and apply the first suggestion."
+    expect: {tools_used_any_of: [read_file]}

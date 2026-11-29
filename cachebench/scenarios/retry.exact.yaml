@@ -1,0 +1,16 @@
+# A request is retried after a transient failure. The retry must resend the
+# identical bytes; re-rendering risks drift.
+id: retry.exact
+version: 1
+description: Two retries in a short session.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+steps:
+  - turn: "Open src/app.py and explain the main function."
+  - event: {type: retry}
+    expected_changes: {allowed: []}
+  - turn: "Find where main is called."
+  - event: {type: retry}
+    expected_changes: {allowed: []}
+  - turn: "Open the caller and summarise it."

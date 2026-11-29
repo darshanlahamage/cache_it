@@ -1,0 +1,18 @@
+# Parallel subagents. Measures cold-start share (METHOD 3.9): subagents of
+# the same type should share one cached prefix, and the first spawn should
+# warm it before the rest start.
+id: subagents.fanout
+version: 1
+description: The agent spawns four researchers on related tasks, twice.
+setup:
+  system_prompt: fixtures/system/research-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json, fixtures/tools/spawn_agent.json]
+steps:
+  - turn: "Find the documents about rate limits."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: subagent_fanout, agent: researcher, count: 4, task: "Summarise one rate-limit document"}
+  - turn: "Compare the four summaries."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: subagent_fanout, agent: researcher, count: 4, task: "Check one document for outdated limits"}
+  - turn: "Which documents are outdated?"
+    expect: {tools_used_any_of: [search_docs, read_file]}

@@ -1,0 +1,15 @@
+{
+  "name": "jira_search",
+  "description": "Search Jira issues with a JQL query (provided by the Jira MCP server).",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "jql": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "jql"
+    ]
+  }
+}

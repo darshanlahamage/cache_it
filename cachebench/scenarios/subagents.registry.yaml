@@ -1,0 +1,17 @@
+# A new subagent type is registered. Harnesses commonly list available agents
+# inside the spawn tool's description, so this changes a tool definition.
+id: subagents.registry
+version: 1
+description: A researcher subagent becomes available and is used.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json, fixtures/tools/spawn_agent.json]
+steps:
+  - turn: "List the services in this repository."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: subagent_registered, name: researcher, description: "Finds and summarises external sources."}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Spawn a researcher to compare rate limit policies."
+    expect: {tools_used_any_of: [spawn_agent]}
+  - turn: "Open the gateway config and check its rate limits."
+    expect: {tools_used_any_of: [read_file]}

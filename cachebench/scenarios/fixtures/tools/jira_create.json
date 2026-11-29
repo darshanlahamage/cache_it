@@ -1,0 +1,19 @@
+{
+  "name": "jira_create",
+  "description": "Create a Jira issue (provided by the Jira MCP server).",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "project": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "summary",
+      "project"
+    ]
+  }
+}

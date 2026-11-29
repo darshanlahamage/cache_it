@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e "./stableprefix[test]" -e "./cachebench[test]" jsonschema
+      - name: Shared code and matrix copies are in sync
+        run: python scripts/sync_shared.py && git diff --exit-code
+      - name: Support matrix matches its schema
+        run: python -c "import json, jsonschema; jsonschema.validate(json.load(open('support-matrix/matrix.json')), json.load(open('support-matrix/schema.json')))"
+      - name: Unit and end-to-end tests
+        run: pytest -q stableprefix/tests cachebench/tests tests
+      - name: Benchmark smoke run (simulated provider)
+        run: |
+          cachebench run --adapter examples.toy_harness.harness:factory \
+            --scenarios cachebench/scenarios --variants baseline stableprefix \
+            --runs 2 --out runs --target anthropic/anthropic-api/claude-opus-5-5 --clock sim
+          cachebench score runs --strict

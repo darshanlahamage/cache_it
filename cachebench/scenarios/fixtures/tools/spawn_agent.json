@@ -1,0 +1,19 @@
+{
+  "name": "spawn_agent",
+  "description": "Start a subagent to work on a self-contained task and return its final report. Use list_agents to see which agent types are available.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "agent": {
+        "type": "string"
+      },
+      "task": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "agent",
+      "task"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "run_shell",
+  "description": "Run a shell command in the workspace sandbox and return stdout, stderr and the exit code.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string"
+      },
+      "timeout_s": {
+        "type": "integer",
+        "default": 60
+      }
+    },
+    "required": [
+      "command"
+    ]
+  }
+}

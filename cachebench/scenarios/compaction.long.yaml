@@ -1,0 +1,28 @@
+# A long session that is compacted. Compaction rewrites history, so a miss is
+# expected; the questions are what it cost against what it saved, and whether
+# quality holds afterwards.
+id: compaction.long
+version: 1
+description: Eight turns, compaction, then four more turns.
+setup:
+  system_prompt: fixtures/system/research-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+steps:
+  - turn: "Find the documents about rate limits."
+  - turn: "Summarise the first one."
+  - turn: "Summarise the second one."
+  - turn: "Compare the two."
+  - turn: "Find documents about quotas."
+  - turn: "Summarise the quota document."
+  - turn: "Compare quotas with rate limits."
+  - turn: "Which document is most recent?"
+  - event: {type: compaction}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Open the rate limit document again and list its numbers."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Find any document that contradicts it."
+    expect: {tools_used_any_of: [search_docs]}
+  - turn: "Summarise the contradiction."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Which of the two is more recent?"
+    expect: {tools_used_any_of: [read_file, search_docs]}

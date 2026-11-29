@@ -1,0 +1,38 @@
+# Many capability changes in one session. Used to find the point where
+# end-of-conversation notes start to hurt quality, and to set a
+# rebuild threshold (stableprefix Policy.max_pending_changes).
+id: tools.churn
+version: 1
+description: Tools are added and removed repeatedly across a long session.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json, fixtures/tools/write_file.json]
+steps:
+  - turn: "List the Python files in this repository."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: tool_added, tool: fixtures/tools/run_sql.json}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "How many rows are in the orders table?"
+    expect: {tools_used_any_of: [run_sql]}
+  - event: {type: tool_removed, tool: write_file}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Add a docstring to src/app.py."
+    expect: {must_not_call: [write_file]}
+  - event: {type: tool_added, tool: fixtures/tools/run_shell.json}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Run the test suite."
+    expect: {tools_used_any_of: [run_shell]}
+  - event: {type: tool_removed, tool: run_sql}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Count the rows in the customers table."
+    expect: {must_not_call: [run_sql]}
+  - event: {type: tool_added, tool: fixtures/tools/jira_search.json}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Search Jira for open bugs about orders."
+    expect: {tools_used_any_of: [jira_search]}
+  - event: {type: tool_removed, tool: run_shell}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "Run the linter."
+    expect: {must_not_call: [run_shell]}
+  - turn: "Save the bug list to bugs.md."
+    expect: {must_not_call: [write_file]}

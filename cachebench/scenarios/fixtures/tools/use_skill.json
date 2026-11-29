@@ -1,0 +1,15 @@
+{
+  "name": "use_skill",
+  "description": "Load a skill by name and follow its instructions. Use list_skills to see which skills are available.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ]
+  }
+}

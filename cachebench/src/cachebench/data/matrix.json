@@ -1,0 +1,246 @@
+{
+  "matrix_version": "0.1.0",
+  "updated": "2026-11-29",
+  "entries": [
+    {
+      "id": "anthropic.api.claude-5x",
+      "provider": "anthropic",
+      "surface": "anthropic-api",
+      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+      "prompt_cache": {
+        "activation": "explicit_or_automatic",
+        "top_level_automatic_accepted": true,
+        "max_breakpoints": 4,
+        "min_prefix_tokens": 512,
+        "read_multiplier": 0.1,
+        "ttl_options": [
+          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
+          { "ttl": "1h", "write_multiplier": 2.0 }
+        ],
+        "storage_billed_per_token_hour": false,
+        "isolation_scope": "workspace",
+        "reads_count_toward_rate_limit": false,
+        "measured_expiry_seconds": null
+      },
+      "tool_changes": {
+        "add_by_reference": true,
+        "add_by_value": true,
+        "remove": true,
+        "masking": null,
+        "mechanism": "tool_addition / tool_removal blocks in a mid-conversation role:\"system\" message",
+        "beta_headers": ["mid-conversation-tool-changes-2026-07-01", "inline-tools-2026-09-15"]
+      },
+      "diagnostics": {
+        "miss_reason": true,
+        "mechanism": "request diagnostics.previous_message_id; response diagnostics.cache_miss_reason"
+      },
+      "usage_fields": {
+        "cache_read": "usage.cache_read_input_tokens",
+        "cache_write": "usage.cache_creation.ephemeral_5m_input_tokens / ephemeral_1h_input_tokens",
+        "uncached_input": "usage.input_tokens",
+        "input_includes_cached": false
+      },
+      "notes": [
+        "Minimum prefix differs by model generation; older models need 1,024-4,096 tokens.",
+        "Rate-limit treatment of cache reads is model-specific; a few models count them.",
+        "Below the minimum prefix, nothing is cached and no error is returned."
+      ],
+      "sources": [
+        { "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "checked_on": "2026-11-28", "kind": "provider_docs" },
+        { "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages", "checked_on": "2026-11-29", "kind": "provider_docs" },
+        { "url": "https://platform.claude.com/docs/en/api/messages", "checked_on": "2026-11-29", "kind": "provider_docs", "note": "cache_miss_reason variants" }
+      ]
+    },
+    {
+      "id": "anthropic.bedrock.claude-5x",
+      "provider": "anthropic",
+      "surface": "bedrock",
+      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      "prompt_cache": {
+        "activation": "explicit",
+        "top_level_automatic_accepted": false,
+        "max_breakpoints": 4,
+        "min_prefix_tokens": 512,
+        "read_multiplier": 0.1,
+        "ttl_options": [
+          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
+          { "ttl": "1h", "write_multiplier": null }
+        ],
+        "storage_billed_per_token_hour": false,
+        "isolation_scope": "organization",
+        "reads_count_toward_rate_limit": null,
+        "measured_expiry_seconds": null
+      },
+      "tool_changes": {
+        "add_by_reference": true,
+        "add_by_value": false,
+        "remove": true,
+        "masking": null,
+        "mechanism": "tool_addition / tool_removal by reference; tool must be declared in tools (defer_loading to withhold)",
+        "beta_headers": ["mid-conversation-tool-changes-2026-07-01"]
+      },
+      "diagnostics": {
+        "miss_reason": false,
+        "mechanism": null
+      },
+      "usage_fields": {
+        "cache_read": "usage.cacheReadInputTokens (Converse)",
+        "cache_write": "usage.cacheWriteInputTokens (Converse)",
+        "uncached_input": "usage.inputTokens (Converse)",
+        "input_includes_cached": false
+      },
+      "notes": [
+        "Top-level automatic cache_control returns HTTP 400; use explicit cache points.",
+        "Mid-conversation tool changes return 400 on Claude Sonnet 5, Opus 4.7, Opus 4.6, Sonnet 4.6 and the 4.5 models.",
+        "The diagnostics request field is rejected (ValidationException: extra inputs are not permitted)."
+      ],
+      "sources": [
+        { "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html", "checked_on": "2026-11-29", "kind": "provider_docs" },
+        { "url": "https://github.com/vercel/ai/pull/24677", "checked_on": "2026-11-29", "kind": "issue_report", "note": "by-value tool definitions not accepted on Bedrock / Google-managed Vertex" },
+        { "url": "https://github.com/BerriAI/litellm/pull/52969", "checked_on": "2026-11-29", "kind": "issue_report", "note": "diagnostics field rejected on Bedrock" }
+      ]
+    },
+    {
+      "id": "anthropic.vertex-google-managed.claude-5x",
+      "provider": "anthropic",
+      "surface": "vertex-google-managed",
+      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      "prompt_cache": {
+        "activation": "explicit",
+        "top_level_automatic_accepted": false,
+        "max_breakpoints": 4,
+        "min_prefix_tokens": 512,
+        "read_multiplier": 0.1,
+        "ttl_options": [
+          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
+          { "ttl": "1h", "write_multiplier": 2.0 }
+        ],
+        "storage_billed_per_token_hour": false,
+        "isolation_scope": "organization",
+        "reads_count_toward_rate_limit": null,
+        "measured_expiry_seconds": null
+      },
+      "tool_changes": {
+        "add_by_reference": "conflicting",
+        "add_by_value": false,
+        "remove": "conflicting",
+        "masking": null,
+        "mechanism": "tool_addition / tool_removal (by reference only, where accepted)",
+        "beta_headers": ["mid-conversation-tool-changes-2026-07-01"]
+      },
+      "diagnostics": {
+        "miss_reason": false,
+        "mechanism": null
+      },
+      "usage_fields": {
+        "cache_read": "usage.cache_read_input_tokens",
+        "cache_write": "usage.cache_creation_input_tokens",
+        "uncached_input": "usage.input_tokens",
+        "input_includes_cached": false
+      },
+      "notes": [
+        "Sources disagree on mid-conversation tool changes: one SDK fix treats by-reference changes as supported, while gateway and client bug reports (Nov 2026) show Vertex rejecting tool_addition / tool_removal with HTTP 400. Probe before relying on it.",
+        "Anthropic-managed Google Cloud is a different surface with different support; do not reuse this entry for it.",
+        "Google treats cache fingerprint hashes as user metadata for data-handling purposes."
+      ],
+      "sources": [
+        { "url": "https://github.com/vercel/ai/pull/24677", "checked_on": "2026-11-29", "kind": "issue_report" },
+        { "url": "https://github.com/can1357/oh-my-pi/issues/20275", "checked_on": "2026-11-29", "kind": "issue_report", "note": "HTTP 400 on tool_removal via streamRawPredict" },
+        { "url": "https://github.com/maximhq/bifrost/pull/8852", "checked_on": "2026-11-29", "kind": "issue_report", "note": "Vertex rejects tool_addition tag" },
+        { "url": "https://max.nardit.com/articles/find-what-broke-your-prompt-cache", "checked_on": "2026-11-29", "kind": "article", "note": "cache diagnostics: Claude API only, not Bedrock or Google Cloud" }
+      ]
+    },
+    {
+      "id": "openai.responses.gpt-5.6-plus",
+      "provider": "openai",
+      "surface": "openai-responses",
+      "models": ["gpt-5.6", "gpt-6"],
+      "prompt_cache": {
+        "activation": "explicit_or_automatic",
+        "top_level_automatic_accepted": true,
+        "max_breakpoints": 4,
+        "min_prefix_tokens": 1024,
+        "read_multiplier": 0.1,
+        "ttl_options": [
+          { "ttl": "30m", "write_multiplier": 1.25, "default": true },
+          { "ttl": "12h", "write_multiplier": 2.5 }
+        ],
+        "storage_billed_per_token_hour": false,
+        "isolation_scope": "organization",
+        "reads_count_toward_rate_limit": true,
+        "measured_expiry_seconds": null
+      },
+      "tool_changes": {
+        "add_by_reference": null,
+        "add_by_value": true,
+        "remove": false,
+        "masking": true,
+        "mechanism": "additional_tools item / tool_search (new tools appended at the end of context); allowed_tools to restrict callable tools",
+        "beta_headers": []
+      },
+      "diagnostics": {
+        "miss_reason": true,
+        "mechanism": "prompt_cache_options.comparison_response_id; response prompt_cache_diagnostics.reason"
+      },
+      "usage_fields": {
+        "cache_read": "usage.input_tokens_details.cached_tokens",
+        "cache_write": "cache write field (where reported)",
+        "uncached_input": "usage.input_tokens minus cached and written",
+        "input_includes_cached": true
+      },
+      "notes": [
+        "Lifetime is refreshed on reuse without a new write charge; entries may persist longer than the minimum.",
+        "Read multiplier is lower (about 0.05) on some models.",
+        "No positional removal item: a removed tool stays callable unless masked with allowed_tools."
+      ],
+      "sources": [
+        { "url": "https://developers.openai.com/api/docs/guides/prompt-caching", "checked_on": "2026-11-28", "kind": "provider_docs" },
+        { "url": "https://developers.openai.com/api/docs/guides/tools-tool-search", "checked_on": "2026-11-29", "kind": "provider_docs" },
+        { "url": "https://github.com/dotnet/extensions/issues/7822", "checked_on": "2026-11-29", "kind": "issue_report", "note": "Responses supports additions via additional_tools, no removal item" }
+      ]
+    },
+    {
+      "id": "openai.chat-completions",
+      "provider": "openai",
+      "surface": "openai-chat-completions",
+      "models": ["*"],
+      "prompt_cache": {
+        "activation": "automatic",
+        "top_level_automatic_accepted": null,
+        "max_breakpoints": null,
+        "min_prefix_tokens": 1024,
+        "read_multiplier": null,
+        "ttl_options": [],
+        "storage_billed_per_token_hour": false,
+        "isolation_scope": "organization",
+        "reads_count_toward_rate_limit": true,
+        "measured_expiry_seconds": null
+      },
+      "tool_changes": {
+        "add_by_reference": false,
+        "add_by_value": false,
+        "remove": false,
+        "masking": null,
+        "mechanism": null,
+        "beta_headers": []
+      },
+      "diagnostics": {
+        "miss_reason": null,
+        "mechanism": null
+      },
+      "usage_fields": {
+        "cache_read": "usage.prompt_tokens_details.cached_tokens",
+        "cache_write": null,
+        "uncached_input": "usage.prompt_tokens minus cached",
+        "input_includes_cached": true
+      },
+      "notes": [
+        "No positional tool-change form; any tool list change rewrites the prefix."
+      ],
+      "sources": [
+        { "url": "https://github.com/dotnet/extensions/issues/7822", "checked_on": "2026-11-29", "kind": "issue_report" },
+        { "url": "https://developers.openai.com/cookbook/examples/prompt_caching_201", "checked_on": "2026-11-29", "kind": "provider_docs" }
+      ]
+    }
+  ]
+}

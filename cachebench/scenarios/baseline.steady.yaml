@@ -1,0 +1,19 @@
+# Steady multi-turn session with no events. Calibrates normal cache behaviour:
+# every turn should read the whole previous prefix.
+id: baseline.steady
+version: 1
+description: A plain five-turn coding session.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json, fixtures/tools/write_file.json]
+steps:
+  - turn: "List the Python files in this repository."
+    expect: {tools_used_any_of: [search_docs]}
+  - turn: "Open src/app.py and explain the main function."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open README.md and summarise the setup steps."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Find every place that uses an environment variable."
+    expect: {tools_used_any_of: [search_docs]}
+  - turn: "Which of those files are covered by specs?"
+    expect: {tools_used_any_of: [search_docs, read_file]}

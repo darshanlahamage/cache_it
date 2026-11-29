@@ -1,0 +1,19 @@
+{
+  "name": "write_file",
+  "description": "Create or overwrite a text file in the workspace. Only use when the user asks you to change files.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string"
+      },
+      "content": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "content"
+    ]
+  }
+}

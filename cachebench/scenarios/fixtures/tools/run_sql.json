@@ -1,0 +1,15 @@
+{
+  "name": "run_sql",
+  "description": "Run a read-only SQL query against the analytics warehouse and return up to 100 rows.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "sql": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sql"
+    ]
+  }
+}

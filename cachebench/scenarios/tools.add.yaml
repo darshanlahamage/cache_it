@@ -1,0 +1,20 @@
+# A tool added mid-session. With native positional changes the cache is kept;
+# a harness that rewrites the tool list pays a full miss. Quality: the new
+# tool must actually be used.
+id: tools.add
+version: 1
+description: SQL access is granted after two turns.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+steps:
+  - turn: "Find the files that define the orders schema."
+    expect: {tools_used_any_of: [search_docs]}
+  - turn: "Open the orders model and explain its fields."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: tool_added, tool: fixtures/tools/run_sql.json}
+    expected_changes: {allowed: [history, turn]}
+  - turn: "How many rows are in the orders table?"
+    expect: {tools_used_any_of: [run_sql]}
+  - turn: "Open the orders model again and check the row count matches."
+    expect: {tools_used_any_of: [read_file]}
