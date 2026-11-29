@@ -50,6 +50,20 @@ flowchart TB
   H --> E
   H -. rarely .-> F
   H -->|"request bytes"| A
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class B,C,D,E part
+  class F decide
+  class A req
+  class H neutral
+  style YOURS fill:#F8F7FE,stroke:#AFA9EC,color:#3C3489
+  style THEIRS fill:#F7FAFE,stroke:#85B7EB,color:#0C447C
 ```
 
 | Layer | What it stores | Who controls it | What a miss costs | Main risk |
@@ -113,6 +127,24 @@ flowchart LR
   T2 --> T3["Tier 3<br/>Slow session context<br/>(project files, memory)<br/><i>changes: per session</i>"]
   T3 --> T4["Tier 4<br/>Conversation history<br/><i>grows every turn</i>"]
   T4 --> T5["Tier 5<br/>New turn +<br/>volatile values<br/><i>changes every turn</i>"]
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  classDef t1 fill:#0C447C,stroke:#042C53,color:#FFFFFF
+  classDef t2 fill:#185FA5,stroke:#0C447C,color:#FFFFFF
+  classDef t3 fill:#378ADD,stroke:#185FA5,color:#FFFFFF
+  classDef t4 fill:#B5D4F4,stroke:#378ADD,color:#0C447C
+  classDef t5 fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  class T1 t1
+  class T2 t2
+  class T3 t3
+  class T4 t4
+  class T5 t5
 ```
 
 On providers with explicit breakpoints (Anthropic allows 4 per request), a reasonable default is:
@@ -207,10 +239,14 @@ Then a rebuild is just concatenation of the stored blocks, and you can **verify*
 ```mermaid
 sequenceDiagram
   autonumber
-  participant H as Harness
-  participant R as Hot cache (B)
-  participant L as Session log (C)
-  participant P as Provider (A)
+  box rgb(238,237,254) Your system
+    participant H as Harness
+    participant R as Hot cache (B)
+    participant L as Session log (C)
+  end
+  box rgb(230,241,251) Provider
+    participant P as Provider (A)
+  end
 
   H->>R: get session
   alt hot cache hit
@@ -225,8 +261,10 @@ sequenceDiagram
       H->>H: log rebuild drift, alert, fall back to fresh render
     end
   end
-  H->>P: send exact stored bytes + new turn
-  P-->>H: response + usage (cache read / write)
+  rect rgb(225,245,238)
+    H->>P: send exact stored bytes + new turn
+    P-->>H: response + usage (cache read / write)
+  end
   H->>L: append new blocks + hashes (durable first)
   H->>R: append new blocks
 ```
@@ -295,6 +333,19 @@ flowchart TD
   DRIFT -- yes --> RB2["Rebuild the top<br/>(now, or at next rebase point)"]
   DRIFT -- no --> OK["Keep cache"]
   USE --> OK
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class E neutral
+  class N,K,DRIFT decide
+  class USE,NOTE part
+  class RB,RB2 costly
+  class OK good
 ```
 
 The reasoning behind each branch:
@@ -420,12 +471,20 @@ Each subagent is a new conversation with its own prefix. Without care, every spa
 
 ```mermaid
 sequenceDiagram
-  participant O as Orchestrator
-  participant P as Provider
-  O->>P: subagent 1 (writes shared prefix)
-  P-->>O: first token
-  par
-    O->>P: subagent 2..10 (read shared prefix)
+  box rgb(238,237,254) Harness
+    participant O as Orchestrator
+  end
+  box rgb(230,241,251) Provider
+    participant P as Provider
+  end
+  rect rgb(250,238,218)
+    O->>P: subagent 1 (writes shared prefix)
+    P-->>O: first token
+  end
+  rect rgb(225,245,238)
+    par
+      O->>P: subagent 2..10 (read shared prefix)
+    end
   end
 ```
 
@@ -512,6 +571,17 @@ For every cache-related feature, define what to do when the preferred mechanism 
 flowchart LR
   P1["Native provider feature<br/>(e.g. tool_removal)"] -->|"not supported"| P2["Emulation<br/>(e.g. masking, note at end)"]
   P2 -->|"unsafe or unsupported"| P3["Rebuild the prefix<br/>(always correct)"]
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class P1 good
+  class P2 decide
+  class P3 costly
 ```
 
 The last step of every chain is **rebuild**, which is always correct, just more expensive. Correctness never depends on a cache feature being available.

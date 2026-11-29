@@ -82,9 +82,20 @@ else:
 
 Code should treat `"conflicting"` and `null` the same as `false` unless a recent probe says otherwise. That way, correctness never depends on an unverified feature.
 
-## Probes (planned)
+## Probes
 
-Documentation lags behind behaviour, so the matrix will be kept honest by small **probe scripts**. Each probe sends a few requests to one surface and records the result with a date. Each probe costs cents.
+Documentation lags behind behaviour, so the matrix is kept honest by [`probes/probe.py`](probes/probe.py). Each probe sends a few small requests to one surface and records what actually happened, with a date. A probe costs cents.
+
+```bash
+ANTHROPIC_API_KEY=... python probes/probe.py --surface anthropic-api --model claude-opus-5-5 all
+
+VERTEX_TOKEN=$(gcloud auth print-access-token) python probes/probe.py --surface vertex \
+  --project MY_PROJECT --region global --model claude-opus-5-5 tool_change_ref tool_removal diagnostics
+
+python probes/probe.py --surface bedrock --region us-east-1 --model BEDROCK_MODEL_ID top_level_cache   # needs boto3
+```
+
+The output is JSON, ready to cite as a source with `"kind": "probe"`. `all` runs every probe except `expiry_curve`, which waits several minutes per gap and is opt-in. The probes are tested offline against cachebench's simulated provider (`tests/test_probes.py`).
 
 | Probe | What it checks |
 |---|---|
@@ -93,9 +104,9 @@ Documentation lags behind behaviour, so the matrix will be kept honest by small 
 | `tool_change_ref` / `tool_change_value` / `tool_removal` | Whether each tool-change form is accepted, and whether the cache survives it |
 | `diagnostics` | Whether the miss-reason request field is accepted and populated |
 | `expiry_curve` | Hit rate after idle gaps of increasing length, measuring the real expiry rather than the documented one |
-| `isolation` | Whether two separate keys or workspaces share a cache |
+| `isolation` | Whether two separate keys or workspaces share a cache (planned) |
 
-Probe results will be stored as sources with `"kind": "probe"`. They take precedence over documentation when the two disagree.
+Probe results are stored as sources with `"kind": "probe"`. They take precedence over documentation when the two disagree.
 
 ## Contributing an entry or a correction
 

@@ -2,7 +2,7 @@
 
 **Prompt caching for AI agent harnesses: a benchmark, a reference library, and a design guide.**
 
-> **Status: design stage.** This repository currently holds the specifications and the design guide. The code for `cachebench` and `stableprefix` is being built against these specs. Provider behaviour described here is as of **November 2026**. Providers change these rules often, so check the [support matrix](support-matrix/) and the linked provider docs before relying on a specific number.
+> **Status: alpha (v0.1).** Both packages are implemented and tested (55 tests, Python 3.10–3.13), and the whole benchmark runs offline against a simulated provider. Results against real providers and real harnesses are the next milestone. Provider behaviour described here is as of **November 2026**. Providers change these rules often, so check the [support matrix](support-matrix/) and the linked provider docs before relying on a specific number.
 
 ---
 
@@ -41,6 +41,18 @@ flowchart TB
   B -. breaks .-> S
   C -. breaks .-> H
   D -. breaks .-> H
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class A,B,C,D problem
+  class T,S,H req
+  class N good
+  style REQ fill:#F7FAFE,stroke:#85B7EB,color:#0C447C
 ```
 
 A change at any position invalidates the cache **for that position and everything to its right**. Tools come first, so adding one tool mid-session throws away the cached system prompt and the entire conversation.
@@ -70,6 +82,17 @@ flowchart TB
   L -. optional .-> YH
   B -->|"scores cost + quality"| YH
   B -->|"scores"| L
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class G,M neutral
+  class L,B part
+  class YH req
 ```
 
 - The **design guide** tells you what to build.
@@ -89,23 +112,47 @@ These shape every decision in the project.
 4. **Provider-specific where providers differ.** TTLs, breakpoints, minimum sizes and isolation rules really are different across providers. We describe each one honestly instead of hiding them behind a common API that pretends they're the same.
 5. **Measure, don't assume.** Thresholds like "rebuild after N tool changes" come from benchmark runs, not intuition.
 
+## Quick start
+
+Run the full benchmark offline against the example harness. This takes a few seconds and needs no API keys:
+
+```bash
+git clone https://github.com/darshanlahamage/cache_it && cd cache_it
+pip install -e ./stableprefix -e ./cachebench
+
+cachebench run --adapter examples.toy_harness.harness:factory \
+  --scenarios cachebench/scenarios --variants baseline naive notes stableprefix \
+  --runs 5 --clock sim --target anthropic/anthropic-api/claude-opus-5-5 --out runs/
+cachebench score runs/
+```
+
+The report shows, scenario by scenario, which caching strategy saves money **without** hurting the agent. See [examples/](examples/) for the results and how to read them.
+
+To evaluate **your** harness, write a three-method adapter ([cachebench](cachebench/README.md#writing-an-adapter)) and run against your real provider with `--clock real`.
+
 ## Repository layout
 
 ```text
 cache_it/
-├── README.md                 ← you are here
+├── README.md                  ← you are here
 ├── docs/
-│   └── design-guide.md       ← how to design a harness cache system
-├── cachebench/
-│   ├── README.md             ← the benchmark: concepts, scenarios, adapter
-│   ├── METHOD.md             ← exact metric formulas and pass/fail rules
-│   └── scenarios/            ← example scenario scripts (YAML)
-├── stableprefix/
-│   └── README.md             ← the reference library
-└── support-matrix/
-    ├── README.md
-    ├── schema.json
-    └── matrix.json
+│   └── design-guide.md        ← how to design a harness cache system
+├── cachebench/                ← the benchmark (pip install -e ./cachebench)
+│   ├── README.md              ← concepts, scenarios, adapter, CLI
+│   ├── METHOD.md              ← exact metric formulas and pass/fail rules
+│   ├── scenarios/             ← 15 v0 scenarios + fixtures
+│   ├── src/cachebench/        ← runner, recorder, metrics, verdicts, simulator, CLI
+│   └── tests/
+├── stableprefix/              ← the reference library (pip install -e ./stableprefix)
+│   ├── README.md
+│   ├── src/stableprefix/      ← store, ledger, check, track, backends
+│   └── tests/
+├── support-matrix/
+│   ├── matrix.json, schema.json
+│   └── probes/probe.py        ← verify entries against live APIs
+├── examples/toy_harness/      ← a harness with 4 caching strategies + adapter
+├── tests/                     ← end-to-end tests
+└── scripts/sync_shared.py     ← keeps shared code/data copies in sync
 ```
 
 ## Where to start

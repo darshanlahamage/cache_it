@@ -2,7 +2,12 @@
 
 **A small, low-dependency library that keeps an agent harness's request prefix stable, so provider prompt caches keep hitting without hurting the agent's behaviour.**
 
-> **Status: design.** This document describes the planned library and its API. Interfaces may change before the first release. The design follows the [design guide](../docs/design-guide.md), and the library is evaluated with [cachebench](../cachebench/).
+> **Status: v0.1, alpha.** Implemented and tested (Python 3.10+, no required dependencies). The API may still change before 1.0. The design follows the [design guide](../docs/design-guide.md), and the library is evaluated with [cachebench](../cachebench/): see the [example results](../examples/README.md).
+
+```bash
+pip install -e ./stableprefix              # from the repository root
+pip install -e "./stableprefix[redis]"     # optional backends: redis, firestore, postgres; and otel
+```
 
 ---
 
@@ -32,6 +37,18 @@ flowchart LR
   P --> CT["Cache tracker"]
   CT --> SS
   CT --> O["Logs / metrics / CI"]
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class CL,SS,LC,CT part
+  class H,R neutral
+  class P req
+  class O good
 ```
 
 Request assembly stays in your harness. stableprefix gives you the pieces in a stable, verified form and checks the result. It never sends requests itself.
@@ -54,10 +71,16 @@ Harnesses keep the live conversation in a fast store and the durable record else
 
 ```mermaid
 sequenceDiagram
-  participant H as Harness
-  participant S as SessionStore
-  participant Hot as Hot backend
-  participant Dur as Durable backend
+  box rgb(241,239,232) Harness
+    participant H as Harness
+  end
+  box rgb(238,237,254) stableprefix
+    participant S as SessionStore
+  end
+  box rgb(230,241,251) Storage
+    participant Hot as Hot backend
+    participant Dur as Durable backend
+  end
   H->>S: load(session_id)
   S->>Hot: get
   alt hit
@@ -65,7 +88,9 @@ sequenceDiagram
   else miss
     S->>Dur: read blocks in order
     Dur-->>S: blocks + hash chain
-    S->>S: verify chain
+    rect rgb(250,238,218)
+      S->>S: verify chain
+    end
     S->>Hot: warm
   end
   S-->>H: verified blocks
@@ -115,24 +140,44 @@ The ledger records capability events for a session and decides, per event, how t
 ```mermaid
 flowchart TD
   E["Capability event"] --> N{"Native positional change<br/>supported here?"}
-  N -- yes --> NAT["Emit native block<br/>(tool_addition / tool_removal,<br/>additional_tools, ...)"]
-  N -- no --> K{"Removal or<br/>permission downgrade?"}
+  N -- yes --> NAT["Emit native block<br/>(tool_addition / tool_removal)"]
+  N -- no --> M{"Masking<br/>supported?"}
+  M -- yes --> MASK["Keep tool declared,<br/>update allowed_tools"]
+  M -- no --> K{"Removal or<br/>permission downgrade?"}
   K -- yes --> RB["Rebuild prefix now"]
-  K -- no --> NOTE["Tail note +<br/>enable in executor"]
+  K -- no --> NOTE["Tail note with schema +<br/>enable in executor"]
   NOTE --> TH{"Pending changes<br/>> max_pending?"}
-  TH -- yes --> RB2["Rebuild prefix<br/>(now or at next rebase point)"]
+  TH -- yes --> RB2["Rebuild prefix"]
   TH -- no --> KEEP["Keep prefix"]
   NAT --> KEEP
+  MASK --> KEEP
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class E neutral
+  class N,M,K,TH decide
+  class NAT,MASK,NOTE part
+  class RB,RB2 costly
+  class KEEP good
 ```
 
-The ledger outputs four things for each request:
+`plan_next_request()` returns a `Plan`:
 
-| Output | Used for |
+| Field | Used for |
 |---|---|
-| `tools` | The tool array to send. Stable between rebuilds and deterministically sorted. |
-| `tail_blocks` | Native change blocks or short notes to append after history |
+| `tools` | The tool array to send. Stable between rebuilds and sorted by name. |
+| `native_blocks` | Provider-native change messages (for example a `role: "system"` message with `tool_addition` / `tool_removal`). Append them to the history before the next user turn. |
+| `notes` | Short `[harness] …` notes to put at the start of the next user message. Addition notes include the tool's input schema, so the model can actually call it. |
 | `allowed_tools` | The set your executor must enforce: calls outside it are rejected, whatever the prompt says |
-| `rebuild` | `True` when the prefix is being rewritten on this request, so the tracker records a planned miss |
+| `tool_choice` | Set when masking is used (OpenAI `allowed_tools`); send it as the request's `tool_choice` |
+| `rebuild`, `reason` | `rebuild` is `True` when the prefix is rewritten on this request; `reason` says why. Tell your tracker or recorder it was planned. |
+| `catalogs` | Current skills and subagents, to render into the session-context tier on a rebuild |
+| `beta_headers` | Beta headers the native blocks need (Anthropic) |
 
 ### Policy configuration
 
@@ -140,22 +185,32 @@ The ledger outputs four things for each request:
 from stableprefix.ledger import CapabilityLedger, Policy
 
 ledger = CapabilityLedger(
-    target=("anthropic", "vertex", "claude-opus-5-5"),
+    ("anthropic", "vertex-google-managed", "claude-opus-5-5"),   # (provider, surface, model) from the support matrix
     policy=Policy(
         rebuild_on_removal=True,        # removals never leave a stale tool at the top
         max_pending_changes=3,          # set from cachebench tools.churn results
-        defer_rebuild_to_rebase=True,   # prefer free moments when quality allows
+        use_native=True,                # native tool_addition / tool_removal where the matrix confirms it
+        use_masking=True,               # OpenAI allowed_tools where the matrix confirms it
     ),
 )
 
-ledger.add_tools(mcp_server_tools)                   # MCP server connected
+ledger.add_tools(core_tools)                          # initial set, before the first request
+ledger.add_tools(maybe_later_tools, deferred=True)    # declared up front, surfaced later by reference
+...
+ledger.add_tools(mcp_server_tools)                    # MCP server connected mid-session
+ledger.enable_tool("run_sql")                         # surface a deferred tool
 ledger.remove_tool("write_file", reason="permission")
-ledger.load_skill("sql-review")
-ledger.register_subagent("researcher")
+ledger.load_skill("sql-review", "Review SQL for correctness and performance.")
+ledger.register_subagent("researcher", "Finds and summarises sources.")
 
-plan = ledger.plan_next_request()
-# plan.tools, plan.tail_blocks, plan.allowed_tools, plan.rebuild
+plan = ledger.plan_next_request(now=time.time())
+... send the request ...
+ledger.mark_sent()                                    # after every request: drives rebase-point detection
+
+state = ledger.to_dict()                              # persist with the session; CapabilityLedger.from_dict(state) to restore
 ```
+
+Only a support-matrix value of `true` counts as supported. `false`, `"conflicting"` and unknown all fall back, so correctness never depends on an unverified feature.
 
 Defaults are conservative. `rebuild_on_removal=True` always applies to `reason="permission"` and can't be turned off for it.
 
@@ -184,7 +239,7 @@ Before a request is sent, the check scans the **stable sections** (tools, system
 | `volatile-datetime` | Dates and times in stable sections |
 | `volatile-id` | UUIDs, request or trace IDs, long random tokens |
 | `unsorted-tools` | Tool order differing from canonical order |
-| `non-canonical-json` | Unsorted keys or inconsistent number formatting in schemas |
+| `non-canonical-json` | The same tool serialized differently than in the previous request (key order or formatting drift) |
 | `list-in-description` | Tool descriptions whose content changed while the tool name stayed the same, usually an embedded list |
 | `below-minimum` | Cacheable prefix smaller than the model's minimum cache size, where nothing gets cached and no error is returned |
 | `stable-section-drift` | A stable section's hash changed since the previous request without a planned rebuild |
@@ -192,8 +247,8 @@ Before a request is sent, the check scans the **stable sections** (tools, system
 ```python
 from stableprefix.check import LayoutCheck
 
-check = LayoutCheck(mode="warn")      # "warn" | "raise" | "collect" (for CI)
-findings = check.run(request, previous=last_request, target=target)
+check = LayoutCheck(mode="warn", api="anthropic-messages")   # mode: "warn" | "raise" | "collect"
+findings = check.run(request, previous=last_request, target=target, rebuild=plan.rebuild)
 ```
 
 In CI, run the check over a recorded session and fail on any finding. In production, run it in `warn` mode.
@@ -235,46 +290,62 @@ The tracker's JSONL output follows the cachebench run log format, so production 
 ## Putting it together
 
 ```python
-target = ("anthropic", "anthropic-api", "claude-opus-5-5")
+import time
+from stableprefix import CacheTracker, CapabilityLedger, LayoutCheck, SessionStore
+from stableprefix.backends import PostgresBackend, RedisBackend
 
-store   = SessionStore(hot=RedisBackend(...), durable=PostgresBackend(...))
-ledger  = CapabilityLedger.load(session_id, target=target)
+target  = ("anthropic", "anthropic-api", "claude-opus-5-5")
+store   = SessionStore(durable=PostgresBackend(DSN), hot=RedisBackend(url=REDIS_URL, ttl_seconds=3900))
+ledger  = CapabilityLedger(target)
+ledger.add_tools(CORE_TOOLS)
 check   = LayoutCheck(mode="warn")
-tracker = CacheTracker(target=target, sink="otel")
+tracker = CacheTracker(target, sink="otel")
 
 def run_turn(session_id: str, user_text: str):
-    history = store.load(session_id)                  # byte-exact, verified
-    plan    = ledger.plan_next_request()              # stable tools + tail changes
+    plan = ledger.plan_next_request(now=time.time())
+    if plan.native_blocks:
+        store.append(session_id, plan.native_blocks)          # part of the conversation from now on
+    notes = "\n".join(plan.notes) + "\n\n" if plan.notes else ""
+    store.append(session_id, [{"role": "user", "content": notes + user_text}])
 
-    request = my_harness.assemble(                    # your code, your format
-        tools=plan.tools,
-        system=SYSTEM_PROMPT,                         # static, no dates
-        history=history + plan.tail_blocks,
-        new_turn=my_harness.render_user(user_text),   # dates go here
-    )
-    check.run(request, previous=tracker.last_request(session_id), target=target)
+    while True:
+        request = {
+            "model": target[2],
+            "tools": plan.tools,                              # stable; cache_control on the last one
+            "system": [{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
+            "messages": with_breakpoint_on_last_block(store.load(session_id)),   # byte-exact, verified
+            "max_tokens": 4096,
+        }
+        if plan.tool_choice:
+            request["tool_choice"] = plan.tool_choice
+        check.run(request, previous=tracker.last_request(session_id), target=target, rebuild=plan.rebuild)
 
-    response = provider_client.send(request)
-    tracker.observe(request, response, session_id=session_id, rebuild=plan.rebuild)
+        response = client.messages.create(**request, betas=plan.beta_headers).model_dump()
+        tracker.observe(request, response, session_id=session_id, rebuild=plan.rebuild)
+        ledger.mark_sent()
+        plan.rebuild = False                                  # only the first request of the turn rebuilds
 
-    my_harness.execute_tools(response, allowed=plan.allowed_tools)
-    store.append(session_id, my_harness.blocks_from(user_text, response))
+        store.append(session_id, [{"role": "assistant", "content": response["content"]}])
+        calls = [b for b in response["content"] if b["type"] == "tool_use"]
+        if not calls:
+            return response
+        results = [execute(c) if c["name"] in plan.allowed_tools else reject(c) for c in calls]
+        store.append(session_id, [{"role": "user", "content": results}])
 ```
 
-Each line can be adopted on its own. A harness that only adds `CacheTracker` and `LayoutCheck` already gains visibility and prevention without changing how it builds requests.
+Each part can be adopted on its own. A harness that only adds `CacheTracker` and `LayoutCheck` already gains visibility and prevention without changing how it builds requests. A complete, runnable harness built this way is in [`examples/toy_harness`](../examples/toy_harness/harness.py).
 
 ## Provider support
 
-Provider-specific behaviour lives in small adapters that read the [support matrix](../support-matrix/):
-
-| Adapter | Surfaces |
+| Capability | Where it comes from |
 |---|---|
-| `anthropic` | Claude API, Amazon Bedrock, Google Cloud Vertex AI |
-| `openai` | Responses API, Chat Completions, Azure OpenAI |
-| `gemini` | Gemini API, Vertex AI |
-| `openai_compatible` | vLLM, SGLang, and other self-hosted servers (automatic prefix caching) |
+| Native tool changes (`tool_addition` / `tool_removal`, by reference or by value) | Anthropic surfaces where the support matrix confirms them |
+| Masking (`allowed_tools`) | OpenAI Responses, where the matrix confirms it |
+| Notes, rebuilds, rebase points | Every provider |
+| Request sections (for check and tracker) | Anthropic Messages, OpenAI Responses, OpenAI Chat Completions request formats |
+| Usage normalization | Anthropic, Bedrock Converse, OpenAI Responses and Chat, Gemini, DeepSeek, OpenTelemetry attributes |
 
-When a feature isn't supported on a surface, the adapter falls back along the chain **native → emulated → rebuild**. Rebuild is always correct, so correctness never depends on a provider feature.
+When a feature isn't supported on a surface, the library falls back along the chain **native → masking → note (additions only) → rebuild**. Rebuild is always correct, so correctness never depends on a provider feature.
 
 ## What it is not
 
@@ -294,8 +365,9 @@ stableprefix is scored with [cachebench](../cachebench/) like any other harness:
 
 ## Roadmap
 
-1. Layout check and cache tracker (no request-path changes; easiest to adopt)
-2. Session store with in-memory, file, Redis and Postgres backends
-3. Capability ledger with Anthropic and OpenAI adapters
-4. Gemini and OpenAI-compatible adapters
-5. Published cachebench results and tuned policy defaults
+- [x] Layout check and cache tracker
+- [x] Session store with in-memory, file, Redis, Firestore and Postgres backends
+- [x] Capability ledger: native changes (Anthropic), masking (OpenAI), notes, rebuilds, rebase points
+- [ ] Native tool changes for OpenAI Responses `additional_tools` once its shape is verified by a probe
+- [ ] Gemini explicit-cache helpers (`cachedContents` lifecycle)
+- [ ] Policy defaults tuned per model from cachebench runs against real providers

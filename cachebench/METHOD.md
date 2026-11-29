@@ -50,15 +50,18 @@ One JSON object per line, one line per provider request.
   "surface": "anthropic-api",
   "model": "claude-opus-5-5",
   "t_sent": "2026-11-29T10:14:21.381Z",
+  "t_sent_unix": 1795860861.381,
   "ttft_ms": 1210,
   "preceding_event": {"type": "tool_removed", "tool": "write_file", "step": 4},
   "section_hashes": [
-    {"name": "tool:read_file",  "sha256": "9f2c…", "tokens": 312},
-    {"name": "tool:search_docs","sha256": "41ab…", "tokens": 288},
-    {"name": "system",          "sha256": "c07d…", "tokens": 4120},
-    {"name": "history",         "sha256": "e51a…", "tokens": 18403},
-    {"name": "turn",            "sha256": "77b0…", "tokens": 96}
+    {"name": "model",            "kind": "model",   "sha256": "5d1e…", "tokens": 6},
+    {"name": "tool:read_file",   "kind": "tools",   "sha256": "9f2c…", "tokens": 312},
+    {"name": "tool:search_docs", "kind": "tools",   "sha256": "41ab…", "tokens": 288},
+    {"name": "system",           "kind": "system",  "sha256": "c07d…", "tokens": 4120},
+    {"name": "history",          "kind": "history", "sha256": "e51a…", "tokens": 18403},
+    {"name": "turn",             "kind": "turn",    "sha256": "77b0…", "tokens": 96}
   ],
+  "message_hashes": ["a1…", "b2…", "c3…"],
   "usage_raw": { "...": "provider usage object, unmodified" },
   "usage": {
     "cache_read": 22800,
@@ -74,7 +77,8 @@ One JSON object per line, one line per provider request.
 
 Notes:
 
-- `section_hashes` are computed over the **rendered bytes actually sent**, in request order. The recording transport computes them. If you write the log yourself, hash the canonical bytes of each section.
+- `section_hashes` are computed over each section's canonical JSON (sorted keys, NFC strings, cache markers removed), in request order. `kind` is one of `model`, `tools`, `system`, `params`, `history`, `turn`. The recorder computes them; if you write the log yourself, use the same canonicalization (`cachebench._shared.sections.split_request`).
+- `message_hashes` holds one hash per message (history and turn). History counts as **unchanged** when the previous request's message hashes are a prefix of the current ones, which is how a conversation normally grows.
 - `usage_raw` is stored unmodified, so logs can be re-normalized if a mapping is corrected later.
 - `provider_miss_reason` holds the provider's own diagnostic where available (for example Anthropic `diagnostics.cache_miss_reason`, OpenAI `prompt_cache_diagnostics`).
 - `rebase` is `true` when the harness intentionally rewrote the prefix (section 6 of the [design guide](../docs/design-guide.md#6-rebase-points-when-its-free-to-rebuild)).

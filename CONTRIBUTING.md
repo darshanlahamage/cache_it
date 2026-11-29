@@ -16,6 +16,15 @@ Thanks for your interest. This project is at the design stage, so the most valua
 - **Keep it plain.** Write for an engineer who is new to the topic. Explain terms the first time you use them, and prefer short sentences.
 - **No vendor favouritism.** Describe each provider's behaviour accurately, including its limits.
 
+## Development setup
+
+```bash
+pip install -e "./stableprefix[test]" -e "./cachebench[test]" jsonschema
+pytest -q stableprefix/tests cachebench/tests tests
+```
+
+`cachebench` must never import `stableprefix`. A few modules (hashing, sections, usage normalization, matrix lookup) and `support-matrix/matrix.json` are therefore copied into both packages. Edit them in `stableprefix/src/stableprefix/` or `support-matrix/`, then run `python scripts/sync_shared.py`. CI fails if the copies are out of sync.
+
 ## Process
 
 1. Open an issue first for anything larger than a small fix, so we can agree on direction.

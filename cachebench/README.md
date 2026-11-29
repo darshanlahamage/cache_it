@@ -2,7 +2,28 @@
 
 **A benchmark and method for evaluating prompt caching in AI agent harnesses, scoring cost and quality together.**
 
-> **Status: specification.** This document and [METHOD.md](METHOD.md) define the benchmark. The reference implementation is in progress. Feedback on the method is welcome before it is frozen.
+> **Status: v0.1, implemented.** This document and [METHOD.md](METHOD.md) define the benchmark, and `src/cachebench` implements it. The method is still a draft: feedback is welcome before it is frozen.
+
+## Install and run
+
+```bash
+pip install -e ./cachebench          # from the repository root; needs Python 3.10+
+
+# offline demo against the simulated provider
+cachebench run --adapter examples.toy_harness.harness:factory --scenarios cachebench/scenarios \
+  --variants baseline stableprefix --runs 5 --clock sim \
+  --target anthropic/anthropic-api/claude-opus-5-5 --out runs/
+cachebench score runs/
+```
+
+| Command | What it does |
+|---|---|
+| `cachebench run` | Drives your adapter through scenarios and writes run logs (`runs/<variant>/<scenario>/run-N.jsonl`) and quality results |
+| `cachebench score DIR` | Computes every metric, applies the verdict rules, writes `report.json` and `report.md`. `--strict` exits 1 on any failure. |
+| `cachebench check --candidate DIR --previous DIR` | Regression check between two versions of your harness ([METHOD §5.4](METHOD.md#54-regression-against-a-previous-version)). Exits 1 on regression. |
+| `cachebench drift LOG.jsonl` | Detects sudden cache read-ratio drops in production logs |
+
+Useful `run` options: `--variants` (the candidate and the `baseline` reference, or several named strategies), `--fuzz N` (N fuzzed variants per scenario), `--only ID ...`, and `--clock real|sim`. With `real`, idle events actually wait, which is needed for live providers. `sim` is for the simulated provider.
 
 ---
 
@@ -36,6 +57,20 @@ flowchart LR
   COST --> V["Verdict"]
   QUAL --> V
   BASE["Baseline run:<br/>full rebuild every turn"] --> V
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class C1,C2,C3,C4 req
+  class Q1,Q2,Q3,Q4 part
+  class V good
+  class BASE neutral
+  style COST fill:#F7FAFE,stroke:#85B7EB,color:#0C447C
+  style QUAL fill:#F8F7FE,stroke:#AFA9EC,color:#3C3489
 ```
 
 Every result is reported as a pair, cost and quality, against a **baseline** run of the same harness that rebuilds the full request on every turn. The baseline is always correct and always expensive, so it is the quality reference. Exact formulas are in [METHOD.md](METHOD.md).
@@ -52,6 +87,18 @@ flowchart LR
   L --> QS["Quality scorecard"]
   CS --> V["Verdict + report"]
   QS --> V
+
+  classDef problem fill:#FAECE7,stroke:#D85A30,color:#712B13
+  classDef req fill:#E6F1FB,stroke:#378ADD,color:#0C447C
+  classDef part fill:#EEEDFE,stroke:#7F77DD,color:#3C3489
+  classDef good fill:#E1F5EE,stroke:#1D9E75,color:#085041
+  classDef neutral fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef decide fill:#FAEEDA,stroke:#BA7517,color:#633806
+  classDef costly fill:#FCEBEB,stroke:#E24B4A,color:#791F1F
+  class S,A,CS,QS part
+  class H,L neutral
+  class P req
+  class V good
 ```
 
 1. A **scenario** is a script of user turns and **events**: a tool added, an MCP server connected, the hot session cache evicted, an idle gap longer than the cache TTL, a compaction, and so on.
@@ -143,6 +190,27 @@ class HarnessAdapter(Protocol):
 
 Events your harness doesn't support are reported as "not applicable", not as failures.
 
+In code, the setup context passed to `start_session` carries everything the adapter needs:
+
+```python
+def start_session(self, setup):
+    self.rec = setup.recorder            # route every provider call through it
+    self.clock = setup.clock             # use for timestamps; idle events advance it
+    tools, system = setup.tools, setup.system_prompt
+    ...
+
+def _call_provider(self, request):
+    response = self.client.messages.create(**request)
+    self.rec.record(request, response.model_dump(), session_id=self.sid)   # or install rec.httpx_hooks()
+    return response
+```
+
+Before a request that **intentionally** rewrites the prefix (a planned rebuild, compaction, a model switch), call `setup.recorder.mark_rebase()`, so that miss is classified as planned rather than as an unexpected break. A complete adapter is in [`examples/toy_harness/harness.py`](../examples/toy_harness/harness.py).
+
+### The simulated provider
+
+`cachebench.sim.SimulatedAnthropic` reproduces Anthropic-style prefix caching: breakpoints, top-level automatic caching, the lookback window, per-tier TTLs refreshed on read, the minimum cacheable size, and native mid-conversation tool changes, which can be switched off to mimic surfaces that reject them. `ScriptedModel` stands in for the LLM: it picks tools by keyword and, with a configurable probability, ignores a text note saying a tool was removed. Use them to develop an adapter, to test a caching strategy offline, and in CI. They model the *mechanics* of caching, not any provider's exact token counts.
+
 ## What makes it more than a test suite
 
 **Cost replay without API calls.** Cost metrics are computed from the logged token counts and the [support matrix](../support-matrix/) prices. Once you have a run log, you can re-score it under different price assumptions, or compare TTL options, for free.
@@ -188,7 +256,7 @@ store.rebuild       1.12      0.04           0.6         +0.0           0.0%    
 layout.volatile     1.24      0.00           0.0         +0.0           0.0%            FAIL (cost)
 ```
 
-*Illustrative numbers, not measured results.*
+*Illustrative numbers. For real output from the simulated provider, see [examples/](../examples/README.md).*
 
 How to read it:
 
@@ -202,9 +270,9 @@ The full pass/fail rules are in [METHOD.md §5](METHOD.md#5-verdict-rules).
 
 ## Dependencies
 
-- Python 3.10+, standard library
-- The SDK of each provider you test against
-- Optional: an OpenTelemetry collector, an LLM judge for open-ended tasks
+- Python 3.10+ and PyYAML (for scenario files)
+- The SDK of each provider you test against (your adapter's concern, not cachebench's)
+- Optional: `httpx` for the recording transport hook
 
 There are no dependencies on any agent framework, and no dependency on [stableprefix](../stableprefix/).
 
@@ -214,11 +282,13 @@ Planned for the first release: cachebench results for several public harnesses a
 
 ## Roadmap
 
-1. Freeze METHOD v0 after community feedback
-2. Reference implementation: runner, recording transport, scorecards, report
-3. v0 scenario set with fixtures
-4. Reference results for public harnesses
-5. Event fuzzing, regression mode (`cachebench check`) and production drift monitoring
+- [x] Reference implementation: runner, recorder, scorecards, verdicts, report
+- [x] v0 scenario set (15 scenarios) with fixtures
+- [x] Event fuzzing, regression mode (`cachebench check`), production drift detection
+- [x] Simulated provider for offline runs and CI
+- [ ] Reference results for public harnesses (LangGraph, Pydantic AI, OpenAI Agents SDK, Claude Agent SDK) on real providers
+- [ ] Optional LLM judge for open-ended tasks
+- [ ] Freeze METHOD v0 after community feedback
 
 ## Related
 
