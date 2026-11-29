@@ -11,6 +11,7 @@ from typing import Any
 
 from ._shared.usage import Pricing
 from .metrics import run_metrics
+from .models import METHOD_VERSION
 from .recorder import read_log
 from .stats import ci_diff, ci_mean, ci_ratio, mean
 
@@ -65,6 +66,7 @@ class Group:
         out["unexpected_changes"] = unexpected[:20]
         out["permission_violations"] = sum(r["permission_violations"] for r in self.runs)
         out["na"] = any(r["na"] for r in self.runs)
+        out["category"] = self.runs[0].get("category", "other") if self.runs else "other"
         return out
 
 
@@ -230,13 +232,26 @@ def score_dir(runs_dir: str | Path, *, pricing: Pricing | None = None, margins: 
                     strategy_points[v].append((mm, ss))
             results.setdefault(sc, {})[v] = entry
     pts = {v: (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps)) for v, ps in strategy_points.items() if ps}
+    by_cat: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for sc, per_v in results.items():
+        for v, e in per_v.items():
+            cat = e["summary"]["category"]
+            c = by_cat[cat].setdefault(v, {"scenarios": 0, "passed": 0, "M": []})
+            c["scenarios"] += 1
+            if str((e.get("verdict") or {}).get("outcome", "")).startswith("PASS"):
+                c["passed"] += 1
+            if e["summary"]["M"]["mean"] is not None:
+                c["M"].append(e["summary"]["M"]["mean"])
+    categories = {cat: {v: {"scenarios": c["scenarios"], "passed": c["passed"], "M": mean(c["M"])}
+                        for v, c in per_v.items()} for cat, per_v in sorted(by_cat.items())}
     meta_path = Path(runs_dir) / "meta.json"
     return {
-        "method_version": "0.1",
+        "method_version": METHOD_VERSION,
         "meta": json.loads(meta_path.read_text()) if meta_path.exists() else {},
         "variants": variants,
         "scenarios": results,
         "frontier": {"points": pts, "non_dominated": frontier(pts) if len(pts) > 1 else list(pts)},
+        "categories": categories,
     }
 
 

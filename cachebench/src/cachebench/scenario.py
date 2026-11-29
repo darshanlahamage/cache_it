@@ -17,6 +17,12 @@ EVENT_TYPES = {
     "skill_loaded", "skill_unloaded", "subagent_registered", "subagent_fanout",
     "permission_downgrade", "idle", "hot_cache_evicted", "process_restart", "pod_switch",
     "compaction", "model_fallback", "retry",
+    "memory_updated", "files_attached", "new_session", "region_outage", "region_restored",
+}
+# The sources of cache breaks a harness has to handle (docs/design-guide.md §2).
+CATEGORIES = {
+    "layout", "context", "params", "dynamic", "capability", "session", "lifetime", "routing", "breakpoints",
+    "sharing", "other",
 }
 SECTION_KINDS = {"model", "tools", "system", "params", "history", "turn"}
 _DURATION = re.compile(r"^\s*([\d.]+)\s*\*\s*provider_ttl\s*$")
@@ -92,8 +98,11 @@ def load_scenario(path: str | Path) -> Scenario:
             steps.append(Event(etype, ev, allowed, i, bool(exp.get("rebase_expected", False))))
         else:
             raise ScenarioError(f"{path}: step {i} has neither 'turn' nor 'event'")
+    category = str(raw.get("category", "other"))
+    if category not in CATEGORIES:
+        raise ScenarioError(f"{path}: unknown category {category!r}; expected one of {sorted(CATEGORIES)}")
     return Scenario(str(raw["id"]), int(raw.get("version", 1)), str(raw.get("description", "")).strip(),
-                    setup, steps, dict(raw.get("checks") or {}), path)
+                    setup, steps, dict(raw.get("checks") or {}), path, category=category)
 
 
 def load_scenarios(paths: list[str | Path]) -> list[Scenario]:

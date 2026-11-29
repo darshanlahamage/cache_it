@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for your interest. This project is at the design stage, so the most valuable contributions right now are about **evidence and method**, not code.
+Thanks for your interest. This project is in alpha, so the most valuable contributions right now are about **evidence and method**: real-world data, scenarios and method review.
 
 ## Most wanted
 
 1. **Support matrix data.** Corrections, new surfaces, and probe results. Every claim needs a source URL and a date. See [support-matrix/README.md](support-matrix/README.md).
-2. **Scenarios.** If you've seen a cache break in production, describe the sequence of events that caused it as a [cachebench scenario](cachebench/scenarios/). Scenarios that reproduce real failures are worth more than synthetic ones.
+2. **Scenarios.** If you've seen a cache break in production, describe the sequence of events that caused it as a [cachebench scenario](cachebench/scenarios/), with the `category` (source of misses) it belongs to. Scenarios that reproduce real failures are worth more than synthetic ones.
 3. **Method review.** Read [cachebench/METHOD.md](cachebench/METHOD.md) and open an issue if a formula, threshold or pass/fail rule seems wrong or gameable.
 4. **Design guide corrections.** Provider behaviour changes often. If something in the [design guide](docs/design-guide.md) is out of date, open an issue or PR with the source.
 

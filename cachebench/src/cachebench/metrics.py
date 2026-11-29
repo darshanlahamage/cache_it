@@ -48,6 +48,10 @@ class _Targets:
         e = self.entry(r)
         return e.cache_lifetime_seconds() if e else None
 
+    def lookback(self, r: dict[str, Any]) -> int:
+        e = self.entry(r)
+        return (e.lookback_blocks or 0) if e else 0
+
     def min_prefix(self, r: dict[str, Any]) -> int:
         e = self.entry(r)
         return (e.min_prefix_tokens or 0) if e else 0
@@ -186,6 +190,11 @@ def cache_metrics(records: list[dict[str, Any]], *, pricing: Pricing | None = No
                     cls = "expected"
                 elif changed is None and life is not None and gap > life:
                     cls = "expiry"
+                elif changed is None and cur.get("route") != prev.get("route"):
+                    cls = "routing"
+                elif changed is None and t.lookback(cur) and \
+                        cur.get("n_blocks", 0) - prev.get("n_blocks", 0) >= t.lookback(cur):
+                    cls = "lookback"
                 elif changed is not None:
                     cls = "content"
                 else:
@@ -203,6 +212,8 @@ def cache_metrics(records: list[dict[str, Any]], *, pricing: Pricing | None = No
         by_class[b["class"]] += 1
         if b["class"] in ("content", "expected") and b["section"]:
             cost_by_section[b["section"]] += b["extra_cost"]
+        elif b["class"] in ("expiry", "routing", "lookback", "provider"):
+            cost_by_section[f"({b['class']})"] += b["extra_cost"]
     n = len(records) or 1
     turns = sorted(per_turn_c)
     m_t = {k: (per_turn_c[k] / per_turn_c0[k] if per_turn_c0[k] else None) for k in turns}
@@ -243,6 +254,7 @@ def quality_metrics(q: dict[str, Any]) -> dict[str, Any]:
         "permission_violations": sum(c["permission_violation"] for c in calls),
         "h": (requests / q["turns"]) if q.get("turns") else None,
         "na": q.get("na", False), "unsupported": q.get("unsupported", []),
+        "category": q.get("category", "other"),
     }
 
 

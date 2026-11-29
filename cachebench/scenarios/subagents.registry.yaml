@@ -1,6 +1,7 @@
 # A new subagent type is registered. Harnesses commonly list available agents
 # inside the spawn tool's description, so this changes a tool definition.
 id: subagents.registry
+category: capability
 version: 1
 description: A researcher subagent becomes available and is used.
 setup:

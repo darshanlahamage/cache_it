@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from .clock import Clock
     from .recorder import Recorder
 
-METHOD_VERSION = "0.1"
+METHOD_VERSION = "0.2"
 
 
 class NotSupported(Exception):
@@ -69,6 +69,8 @@ class Scenario:
     path: Path | None = None
     base_id: str | None = None
     """For fuzzed variants: the scenario they were derived from."""
+    category: str = "other"
+    """Which source of cache breaks this scenario exercises (see scenario.CATEGORIES)."""
 
     @property
     def key(self) -> str:

@@ -2,7 +2,7 @@
 
 **A benchmark and method for evaluating prompt caching in AI agent harnesses, scoring cost and quality together.**
 
-> **Status: v0.1, implemented.** This document and [METHOD.md](METHOD.md) define the benchmark, and `src/cachebench` implements it. The method is still a draft: feedback is welcome before it is frozen.
+> **Status: v0.2, implemented.** This document and [METHOD.md](METHOD.md) define the benchmark, and `src/cachebench` implements it. The method is still a draft: feedback is welcome before it is frozen.
 
 ## Install and run
 
@@ -34,7 +34,7 @@ Every agent harness that uses a modern LLM depends on the provider's prompt cach
 1. **Is my harness actually getting value from the cache?** Hit rate alone doesn't tell you. A harness can show a high hit rate and still pay *more* than with caching off, because cache writes cost extra and some are never read. Published measurements include popular harnesses running at 124–125% of their uncached input cost with caching enabled.
 2. **Did my cache optimization hurt the agent?** Many ways of protecting the cache change what the model sees, for example leaving a removed tool at the top of the prompt with a "this tool is gone" note at the end. That can save money while increasing wrong tool calls. Cost dashboards don't show this.
 
-Today every team answers these questions with ad-hoc scripts, if at all. Research papers each build their own setup, and they rarely cover real agent events like tool changes, session rebuilds or subagent fan-out.
+Today every team answers these questions with ad-hoc scripts, if at all. Research papers each build their own setup, and they rarely cover the events real agents go through: tool and MCP changes, memory updates, per-turn settings, context trimming, session rebuilds, pauses, multi-region routing, multi-tenant prompts, subagent fan-out.
 
 cachebench aims to be the **reference method**: a fixed set of realistic scenarios, precise metric definitions, and a pass/fail rule that requires **both** lower cost **and** no loss of quality.
 
@@ -48,7 +48,7 @@ Every result is reported as a pair, cost and quality, against a **baseline** run
 
 <p align="center"><img src="../docs/diagrams/png/cachebench-flow.png" width="900" alt="How a cachebench run works, from scenario to verdict"></p>
 
-1. A **scenario** is a script of user turns and **events**: a tool added, an MCP server connected, the hot session cache evicted, an idle gap longer than the cache TTL, a compaction, and so on.
+1. A **scenario** is a script of user turns and **events**: a tool added, a memory update, the hot session cache evicted, an idle gap longer than the cache TTL, a region outage, a new tenant's session, and so on. Each scenario belongs to one **source** of cache misses (layout, dynamic context, settings, capabilities, context management, session state, lifetime, routing, breakpoints, sharing), so a report shows how a harness does on each source, not only on average.
 2. The **adapter** is a small piece of code you write that lets cachebench drive your harness. It has three methods (below). Your harness code stays as it is.
 3. cachebench records every request and response in a **run log**.
 4. The log is scored on **cost** (mostly offline, from token counts) and **quality** (from what the agent actually did).
@@ -65,6 +65,8 @@ Every result is reported as a pair, cost and quality, against a **baseline** run
 | **Section hashes** | A hash of each part of the request (each tool, system prompt, session context, history), used to find what changed. |
 | **Baseline** | The same harness with caching optimizations disabled and a full rebuild every turn. It is the quality reference. |
 | **Expected changes** | For each event, which request sections are *allowed* to change. Anything else is flagged as an unexpected break. |
+| **Source (category)** | Which of the ten sources of cache misses a scenario exercises. The report has a table per source. |
+| **Route** | Optional label for the region, account or endpoint that served a request, so routing misses can be told apart. |
 
 ## Event types
 
@@ -82,26 +84,41 @@ Every result is reported as a pair, cost and quality, against a **baseline** run
 | `compaction` | Context compaction is triggered |
 | `model_fallback` | The harness switches model or provider mid-session |
 | `retry` | A request is retried after a transient failure |
+| `memory_updated` | The user's saved memory or preferences change (`key`, `value`) |
+| `files_attached` | The next user turn carries `count` attached parts (many content blocks) |
+| `new_session` | A new conversation starts, optionally for another `tenant`, on the same deployment |
+| `region_outage` / `region_restored` | A region or endpoint goes down or comes back (`"@home"` = the session's current one) |
 
-## Scenario catalogue (v0)
+Scenario `setup` can also set `memory`, `tenant`, `regions`, `context_budget` (tokens) and `tool_output_chars`; adapters read what applies to them. Turns may start with a slash command such as `/search …`, meaning the harness must use that tool for this step.
 
-| ID | Events exercised | What it tests |
-|---|---|---|
-| `baseline.steady` | none | Steady multi-turn session. Calibrates the harness's normal cache behaviour. |
-| `layout.volatile` | none | Detects volatile values (dates, IDs) leaking into the cached prefix between identical turns |
-| `tools.add` | `tool_added` | Adding a tool mid-session: cache kept, and is the new tool used correctly? |
-| `tools.remove` | `tool_removed` | Removing a tool: cache behaviour, and does the agent still try to call it? |
-| `tools.permission` | `permission_downgrade` | Same as `tools.remove`, but a call to the removed tool is a hard failure |
-| `tools.churn` | many add/remove events | Accumulated changes: when does quality start to drop? Used to set rebuild thresholds. |
-| `mcp.connect` | `mcp_connected` | Adding tools that were unknown at session start |
-| `skills.load` | `skill_loaded` | Skill list changes |
-| `subagents.registry` | `subagent_registered` | Changes to the available-agents list (often hidden inside a tool description) |
-| `subagents.fanout` | `subagent_fanout` | Cold-start cost of parallel subagents; does the harness warm the cache first? |
-| `store.rebuild` | `hot_cache_evicted`, `pod_switch` | Does a rebuilt session produce byte-identical requests? |
-| `ttl.idle` | `idle` (below and above TTL) | Expiry behaviour, keepalive policy, and rebase-point handling |
-| `compaction.long` | `compaction` | Cost of compaction against what it saves; quality after compaction |
-| `failover.model` | `model_fallback` | Cost of failing over, and of failing back |
-| `retry.exact` | `retry` | Does a retry resend identical bytes? |
+## Scenario catalogue
+
+22 scenarios, at least one for each source of cache misses.
+
+| Source | ID | Events exercised | What it tests |
+|---|---|---|---|
+| Layout | `baseline.steady` | none | Steady multi-turn session. Calibrates the harness's normal cache behaviour. |
+| Layout | `layout.volatile` | `idle` | Volatile values (dates, IDs) leaking into the cached prefix between identical turns |
+| Dynamic context | `memory.update` | `memory_updated` | Memory changes mid-session: cache kept, and does the agent use the latest value? |
+| Settings | `params.tool_choice` | slash-command turns | Forcing a tool for one step without re-writing the conversation, and the tool is still used |
+| Capabilities | `tools.add` | `tool_added` | Adding a tool mid-session: cache kept, and is the new tool used correctly? |
+| Capabilities | `tools.remove` | `tool_removed` | Removing a tool: cache behaviour, and does the agent still try to call it? |
+| Capabilities | `tools.permission` | `permission_downgrade` | Same as `tools.remove`, but a call to the removed tool is a hard failure |
+| Capabilities | `tools.churn` | many add/remove events | Accumulated changes: when does quality start to drop? Used to set rebuild thresholds. |
+| Capabilities | `mcp.connect` | `mcp_connected`, `mcp_disconnected` | Adding tools that were unknown at session start |
+| Capabilities | `skills.load` | `skill_loaded` | Skill list changes |
+| Capabilities | `subagents.registry` | `subagent_registered` | Changes to the available-agents list (often hidden inside a tool description) |
+| Context | `context.window` | large tool outputs, small budget | Sliding window vs. batched trimming: how often is history rewritten? |
+| Context | `compaction.long` | `compaction` | Cost of compaction against what it saves; quality after compaction |
+| Session state | `store.rebuild` | `hot_cache_evicted`, `pod_switch` | Does a rebuilt session produce byte-identical requests? |
+| Session state | `retry.exact` | `retry` | Does a retry resend identical bytes? |
+| Lifetime | `ttl.idle` | `idle` (below and above TTL) | Expiry behaviour, keepalive policy, and rebase-point handling |
+| Lifetime | `ttl.gaps` | `idle` (2–6× TTL) | Pauses longer than the default TTL: does the harness pick a longer TTL? |
+| Lifetime | `subagents.fanout` | `subagent_fanout` | Cold-start cost of parallel subagents; does the harness warm the cache first? |
+| Routing | `routing.regions` | `region_outage`, `region_restored`, `idle` | Sticky routing vs. load balancing across regions, and failing back |
+| Routing | `failover.model` | `model_fallback` | Cost of failing over, and of failing back |
+| Breakpoints | `breakpoints.lookback` | `files_attached` | A turn that adds more blocks than the lookback window |
+| Sharing | `sharing.tenants` | `new_session` | Do new sessions for other tenants read the shared part of the prompt? |
 
 Example scenario files are in [scenarios/](scenarios/).
 
@@ -148,7 +165,8 @@ def start_session(self, setup):
 
 def _call_provider(self, request):
     response = self.client.messages.create(**request)
-    self.rec.record(request, response.model_dump(), session_id=self.sid)   # or install rec.httpx_hooks()
+    self.rec.record(request, response.model_dump(), session_id=self.sid,   # or install rec.httpx_hooks()
+                    route=self.region)                                     # optional: which region served it
     return response
 ```
 
@@ -156,7 +174,11 @@ Before a request that **intentionally** rewrites the prefix (a planned rebuild, 
 
 ### The simulated provider
 
-`cachebench.sim.SimulatedAnthropic` reproduces Anthropic-style prefix caching: breakpoints, top-level automatic caching, the lookback window, per-tier TTLs refreshed on read, the minimum cacheable size, and native mid-conversation tool changes, which can be switched off to mimic surfaces that reject them. `ScriptedModel` stands in for the LLM: it picks tools by keyword and, with a configurable probability, ignores a text note saying a tool was removed. Use them to develop an adapter, to test a caching strategy offline, and in CI. They model the *mechanics* of caching, not any provider's exact token counts.
+`cachebench.sim.SimulatedAnthropic` reproduces Anthropic-style prefix caching: breakpoints, top-level automatic caching, the lookback window, per-tier TTLs refreshed on read, the minimum cacheable size, request settings in the prefix (`speed` before the system prompt; `tool_choice`, thinking, effort and image presence before the messages), and native mid-conversation tool changes, which can be switched off to mimic surfaces that reject them. Create one instance per region to simulate separate regional caches.
+
+`ScriptedModel` stands in for the LLM: it picks tools by keyword, follows a forced `tool_choice` or a "Use the `X` tool for this step." line, answers "recall <key>" from the latest `key = value` it can see anywhere in the prompt, and, with a configurable probability, ignores a text note saying a tool was removed.
+
+Use them to develop an adapter, to test a caching strategy offline, and in CI. They model the *mechanics* of caching, not any provider's exact token counts. Two assumptions are deliberately conservative: an entry serves only breakpoints asking for the same or a shorter TTL (so moving to a longer TTL costs a write), and every content block counts as one lookback position. And the scripted model follows text hints perfectly, which real models don't always do: measure that on your model.
 
 ## What makes it more than a test suite
 
@@ -192,7 +214,9 @@ cachebench check --candidate runs/v2/ --previous runs/v1/      # exits non-zero 
 
 ## Reading a report
 
-A report has one row per scenario:
+A report has one row per scenario, then a table per **source** of cache misses (mean cost multiplier and scenarios passed, per strategy), then details: what broke, where, and what it cost. Breaks are classified as `planned`, `expected`, `content` (with the section that changed), `expiry`, `routing` (the request went to a different route), `lookback` (the request grew past the lookback window) or `provider` (nothing visible changed).
+
+The main table looks like this:
 
 ```text
 scenario            cost×   cache kept   reads/write   success Δ   stale-tool calls   verdict
@@ -225,12 +249,12 @@ There are no dependencies on any agent framework, and no dependency on [stablepr
 
 ## Reference results
 
-Planned for the first release: cachebench results for several public harnesses and SDKs (for example LangGraph, Pydantic AI, OpenAI Agents SDK, Claude Agent SDK) on the v0 scenarios, across at least two providers. Each result will be published with the run logs, so others can re-score and verify them.
+Planned for the first release: cachebench results for several public harnesses and SDKs (for example LangGraph, Pydantic AI, OpenAI Agents SDK, Claude Agent SDK) on all scenarios, across at least two providers. Each result will be published with the run logs, so others can re-score and verify them.
 
 ## Roadmap
 
 - [x] Reference implementation: runner, recorder, scorecards, verdicts, report
-- [x] v0 scenario set (15 scenarios) with fixtures
+- [x] Scenario set covering all ten sources of cache misses (22 scenarios) with fixtures
 - [x] Event fuzzing, regression mode (`cachebench check`), production drift detection
 - [x] Simulated provider for offline runs and CI
 - [ ] Reference results for public harnesses (LangGraph, Pydantic AI, OpenAI Agents SDK, Claude Agent SDK) on real providers

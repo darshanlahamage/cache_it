@@ -1,12 +1,17 @@
 {
-  "matrix_version": "0.1.0",
+  "matrix_version": "0.2.0",
   "updated": "2026-11-29",
   "entries": [
     {
       "id": "anthropic.api.claude-5x",
       "provider": "anthropic",
       "surface": "anthropic-api",
-      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"],
+      "models": [
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
+        "claude-fable-5-2"
+      ],
       "prompt_cache": {
         "activation": "explicit_or_automatic",
         "top_level_automatic_accepted": true,
@@ -14,13 +19,26 @@
         "min_prefix_tokens": 512,
         "read_multiplier": 0.1,
         "ttl_options": [
-          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
-          { "ttl": "1h", "write_multiplier": 2.0 }
+          {
+            "ttl": "5m",
+            "write_multiplier": 1.25,
+            "default": true
+          },
+          {
+            "ttl": "1h",
+            "write_multiplier": 2.0
+          }
         ],
         "storage_billed_per_token_hour": false,
         "isolation_scope": "workspace",
         "reads_count_toward_rate_limit": false,
-        "measured_expiry_seconds": null
+        "measured_expiry_seconds": null,
+        "read_multiplier_by_model": {
+          "claude-opus-5-5": 0.05,
+          "claude-sonnet-5-5": 0.05,
+          "claude-fable-5-2": 0.025
+        },
+        "lookback_blocks": 20
       },
       "tool_changes": {
         "add_by_reference": true,
@@ -28,7 +46,10 @@
         "remove": true,
         "masking": null,
         "mechanism": "tool_addition / tool_removal blocks in a mid-conversation role:\"system\" message",
-        "beta_headers": ["mid-conversation-tool-changes-2026-07-01", "inline-tools-2026-09-15"]
+        "beta_headers": [
+          "mid-conversation-tool-changes-2026-07-01",
+          "inline-tools-2026-09-15"
+        ]
       },
       "diagnostics": {
         "miss_reason": true,
@@ -46,16 +67,58 @@
         "Below the minimum prefix, nothing is cached and no error is returned."
       ],
       "sources": [
-        { "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "checked_on": "2026-11-28", "kind": "provider_docs" },
-        { "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages", "checked_on": "2026-11-29", "kind": "provider_docs" },
-        { "url": "https://platform.claude.com/docs/en/api/messages", "checked_on": "2026-11-29", "kind": "provider_docs", "note": "cache_miss_reason variants" }
-      ]
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "checked_on": "2026-11-28",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/api/messages",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "cache_miss_reason variants"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "invalidation table, per-model read prices, 20-block lookback, 1h TTL on every platform"
+        }
+      ],
+      "request_params": {
+        "invalidates_from": {
+          "tool_definitions": "tools",
+          "web_search_toggle": "system",
+          "citations_toggle": "system",
+          "speed": "system",
+          "tool_choice": "messages",
+          "images": "messages",
+          "thinking": "messages",
+          "effort": "messages"
+        },
+        "notes": "thinking and effort changes always invalidate messages; on some models also tools and system. Setting effort to the model default equals omitting it.",
+        "per_message_effort": null
+      },
+      "routing": {
+        "cache_key_param": null,
+        "scope": "workspace",
+        "notes": "Caches are not shared across organizations (and workspaces on the Claude API). Different regions or endpoints should be treated as separate caches."
+      }
     },
     {
       "id": "anthropic.bedrock.claude-5x",
       "provider": "anthropic",
       "surface": "bedrock",
-      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      "models": [
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
       "prompt_cache": {
         "activation": "explicit",
         "top_level_automatic_accepted": false,
@@ -63,13 +126,25 @@
         "min_prefix_tokens": 512,
         "read_multiplier": 0.1,
         "ttl_options": [
-          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
-          { "ttl": "1h", "write_multiplier": null }
+          {
+            "ttl": "5m",
+            "write_multiplier": 1.25,
+            "default": true
+          },
+          {
+            "ttl": "1h",
+            "write_multiplier": 2.0
+          }
         ],
         "storage_billed_per_token_hour": false,
         "isolation_scope": "organization",
         "reads_count_toward_rate_limit": null,
-        "measured_expiry_seconds": null
+        "measured_expiry_seconds": null,
+        "read_multiplier_by_model": {
+          "claude-opus-5-5": 0.05,
+          "claude-sonnet-5-5": 0.05
+        },
+        "lookback_blocks": 20
       },
       "tool_changes": {
         "add_by_reference": true,
@@ -77,7 +152,9 @@
         "remove": true,
         "masking": null,
         "mechanism": "tool_addition / tool_removal by reference; tool must be declared in tools (defer_loading to withhold)",
-        "beta_headers": ["mid-conversation-tool-changes-2026-07-01"]
+        "beta_headers": [
+          "mid-conversation-tool-changes-2026-07-01"
+        ]
       },
       "diagnostics": {
         "miss_reason": false,
@@ -95,16 +172,59 @@
         "The diagnostics request field is rejected (ValidationException: extra inputs are not permitted)."
       ],
       "sources": [
-        { "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html", "checked_on": "2026-11-29", "kind": "provider_docs" },
-        { "url": "https://github.com/vercel/ai/pull/24677", "checked_on": "2026-11-29", "kind": "issue_report", "note": "by-value tool definitions not accepted on Bedrock / Google-managed Vertex" },
-        { "url": "https://github.com/BerriAI/litellm/pull/52969", "checked_on": "2026-11-29", "kind": "issue_report", "note": "diagnostics field rejected on Bedrock" }
-      ]
+        {
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-tool-use.html",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://github.com/vercel/ai/pull/24677",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report",
+          "note": "by-value tool definitions not accepted on Bedrock / Google-managed Vertex"
+        },
+        {
+          "url": "https://github.com/BerriAI/litellm/pull/52969",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report",
+          "note": "diagnostics field rejected on Bedrock"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "invalidation table, per-model read prices, 20-block lookback, 1h TTL on every platform"
+        }
+      ],
+      "request_params": {
+        "invalidates_from": {
+          "tool_definitions": "tools",
+          "web_search_toggle": "system",
+          "citations_toggle": "system",
+          "speed": "system",
+          "tool_choice": "messages",
+          "images": "messages",
+          "thinking": "messages",
+          "effort": "messages"
+        },
+        "notes": "thinking and effort changes always invalidate messages; on some models also tools and system. Setting effort to the model default equals omitting it.",
+        "per_message_effort": null
+      },
+      "routing": {
+        "cache_key_param": null,
+        "scope": "organization",
+        "notes": "Caches are not shared across organizations (and workspaces on the Claude API). Different regions or endpoints should be treated as separate caches."
+      }
     },
     {
       "id": "anthropic.vertex-google-managed.claude-5x",
       "provider": "anthropic",
       "surface": "vertex-google-managed",
-      "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+      "models": [
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
       "prompt_cache": {
         "activation": "explicit",
         "top_level_automatic_accepted": false,
@@ -112,13 +232,25 @@
         "min_prefix_tokens": 512,
         "read_multiplier": 0.1,
         "ttl_options": [
-          { "ttl": "5m", "write_multiplier": 1.25, "default": true },
-          { "ttl": "1h", "write_multiplier": 2.0 }
+          {
+            "ttl": "5m",
+            "write_multiplier": 1.25,
+            "default": true
+          },
+          {
+            "ttl": "1h",
+            "write_multiplier": 2.0
+          }
         ],
         "storage_billed_per_token_hour": false,
         "isolation_scope": "organization",
         "reads_count_toward_rate_limit": null,
-        "measured_expiry_seconds": null
+        "measured_expiry_seconds": null,
+        "read_multiplier_by_model": {
+          "claude-opus-5-5": 0.05,
+          "claude-sonnet-5-5": 0.05
+        },
+        "lookback_blocks": 20
       },
       "tool_changes": {
         "add_by_reference": "conflicting",
@@ -126,7 +258,9 @@
         "remove": "conflicting",
         "masking": null,
         "mechanism": "tool_addition / tool_removal (by reference only, where accepted)",
-        "beta_headers": ["mid-conversation-tool-changes-2026-07-01"]
+        "beta_headers": [
+          "mid-conversation-tool-changes-2026-07-01"
+        ]
       },
       "diagnostics": {
         "miss_reason": false,
@@ -144,17 +278,64 @@
         "Google treats cache fingerprint hashes as user metadata for data-handling purposes."
       ],
       "sources": [
-        { "url": "https://github.com/vercel/ai/pull/24677", "checked_on": "2026-11-29", "kind": "issue_report" },
-        { "url": "https://github.com/can1357/oh-my-pi/issues/20275", "checked_on": "2026-11-29", "kind": "issue_report", "note": "HTTP 400 on tool_removal via streamRawPredict" },
-        { "url": "https://github.com/maximhq/bifrost/pull/8852", "checked_on": "2026-11-29", "kind": "issue_report", "note": "Vertex rejects tool_addition tag" },
-        { "url": "https://max.nardit.com/articles/find-what-broke-your-prompt-cache", "checked_on": "2026-11-29", "kind": "article", "note": "cache diagnostics: Claude API only, not Bedrock or Google Cloud" }
-      ]
+        {
+          "url": "https://github.com/vercel/ai/pull/24677",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report"
+        },
+        {
+          "url": "https://github.com/can1357/oh-my-pi/issues/20275",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report",
+          "note": "HTTP 400 on tool_removal via streamRawPredict"
+        },
+        {
+          "url": "https://github.com/maximhq/bifrost/pull/8852",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report",
+          "note": "Vertex rejects tool_addition tag"
+        },
+        {
+          "url": "https://max.nardit.com/articles/find-what-broke-your-prompt-cache",
+          "checked_on": "2026-11-29",
+          "kind": "article",
+          "note": "cache diagnostics: Claude API only, not Bedrock or Google Cloud"
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "invalidation table, per-model read prices, 20-block lookback, 1h TTL on every platform"
+        }
+      ],
+      "request_params": {
+        "invalidates_from": {
+          "tool_definitions": "tools",
+          "web_search_toggle": "system",
+          "citations_toggle": "system",
+          "speed": "system",
+          "tool_choice": "messages",
+          "images": "messages",
+          "thinking": "messages",
+          "effort": "messages"
+        },
+        "notes": "thinking and effort changes always invalidate messages; on some models also tools and system. Setting effort to the model default equals omitting it.",
+        "per_message_effort": null
+      },
+      "routing": {
+        "cache_key_param": null,
+        "scope": "organization",
+        "notes": "Caches are not shared across organizations (and workspaces on the Claude API). Different regions or endpoints should be treated as separate caches."
+      }
     },
     {
       "id": "openai.responses.gpt-5.6-plus",
       "provider": "openai",
       "surface": "openai-responses",
-      "models": ["gpt-5.6", "gpt-6"],
+      "models": [
+        "gpt-5.6",
+        "gpt-6"
+      ],
       "prompt_cache": {
         "activation": "explicit_or_automatic",
         "top_level_automatic_accepted": true,
@@ -162,8 +343,15 @@
         "min_prefix_tokens": 1024,
         "read_multiplier": 0.1,
         "ttl_options": [
-          { "ttl": "30m", "write_multiplier": 1.25, "default": true },
-          { "ttl": "12h", "write_multiplier": 2.5 }
+          {
+            "ttl": "30m",
+            "write_multiplier": 1.25,
+            "default": true
+          },
+          {
+            "ttl": "12h",
+            "write_multiplier": 2.5
+          }
         ],
         "storage_billed_per_token_hour": false,
         "isolation_scope": "organization",
@@ -194,16 +382,56 @@
         "No positional removal item: a removed tool stays callable unless masked with allowed_tools."
       ],
       "sources": [
-        { "url": "https://developers.openai.com/api/docs/guides/prompt-caching", "checked_on": "2026-11-28", "kind": "provider_docs" },
-        { "url": "https://developers.openai.com/api/docs/guides/tools-tool-search", "checked_on": "2026-11-29", "kind": "provider_docs" },
-        { "url": "https://github.com/dotnet/extensions/issues/7822", "checked_on": "2026-11-29", "kind": "issue_report", "note": "Responses supports additions via additional_tools, no removal item" }
-      ]
+        {
+          "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "checked_on": "2026-11-28",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/tools-tool-search",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://github.com/dotnet/extensions/issues/7822",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report",
+          "note": "Responses supports additions via additional_tools, no removal item"
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "relevant settings, routing, retention"
+        }
+      ],
+      "request_params": {
+        "invalidates_from": {
+          "model": "all",
+          "tools": "all",
+          "parallel_tool_calls": "all",
+          "text.format": "all",
+          "reasoning.effort": "all",
+          "text.verbosity": "all",
+          "context_management": "all"
+        },
+        "notes": "Any change to a relevant setting before the cached position stops the prefix from matching.",
+        "per_message_effort": null
+      },
+      "routing": {
+        "cache_key_param": "prompt_cache_key",
+        "scope": "organization",
+        "per_key_rpm_hint": 15,
+        "notes": "Entries live on individual machines; routing uses a prefix hash and prompt_cache_key. Not shared across regional processing boundaries."
+      }
     },
     {
       "id": "openai.chat-completions",
       "provider": "openai",
       "surface": "openai-chat-completions",
-      "models": ["*"],
+      "models": [
+        "*"
+      ],
       "prompt_cache": {
         "activation": "automatic",
         "top_level_automatic_accepted": null,
@@ -238,9 +466,42 @@
         "No positional tool-change form; any tool list change rewrites the prefix."
       ],
       "sources": [
-        { "url": "https://github.com/dotnet/extensions/issues/7822", "checked_on": "2026-11-29", "kind": "issue_report" },
-        { "url": "https://developers.openai.com/cookbook/examples/prompt_caching_201", "checked_on": "2026-11-29", "kind": "provider_docs" }
-      ]
+        {
+          "url": "https://github.com/dotnet/extensions/issues/7822",
+          "checked_on": "2026-11-29",
+          "kind": "issue_report"
+        },
+        {
+          "url": "https://developers.openai.com/cookbook/examples/prompt_caching_201",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs"
+        },
+        {
+          "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+          "checked_on": "2026-11-29",
+          "kind": "provider_docs",
+          "note": "relevant settings, routing, retention"
+        }
+      ],
+      "request_params": {
+        "invalidates_from": {
+          "model": "all",
+          "tools": "all",
+          "parallel_tool_calls": "all",
+          "text.format": "all",
+          "reasoning.effort": "all",
+          "text.verbosity": "all",
+          "context_management": "all"
+        },
+        "notes": "Any change to a relevant setting before the cached position stops the prefix from matching.",
+        "per_message_effort": null
+      },
+      "routing": {
+        "cache_key_param": "prompt_cache_key",
+        "scope": "organization",
+        "per_key_rpm_hint": 15,
+        "notes": "Entries live on individual machines; routing uses a prefix hash and prompt_cache_key. Not shared across regional processing boundaries."
+      }
     }
   ]
 }

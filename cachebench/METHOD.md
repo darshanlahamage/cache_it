@@ -1,4 +1,4 @@
-# cachebench method (v0, draft)
+# cachebench method (v0.2, draft)
 
 This document defines exactly what cachebench measures and how a result is judged. It is written so that anyone can reimplement the benchmark from this document alone and get the same numbers from the same run logs.
 
@@ -38,7 +38,7 @@ One JSON object per line, one line per provider request.
 
 ```json
 {
-  "method_version": "0.1",
+  "method_version": "0.2",
   "run_id": "2026-11-29T10:12:03Z-tools.remove-r3",
   "scenario_id": "tools.remove",
   "variant": "candidate",
@@ -71,7 +71,9 @@ One JSON object per line, one line per provider request.
   },
   "provider_miss_reason": null,
   "tool_calls": [{"name": "read_file", "valid_args": true}],
-  "rebase": false
+  "rebase": false,
+  "route": "eu-west",
+  "n_blocks": 42
 }
 ```
 
@@ -81,6 +83,8 @@ Notes:
 - `message_hashes` holds one hash per message (history and turn). History counts as **unchanged** when the previous request's message hashes are a prefix of the current ones, which is how a conversation normally grows.
 - `usage_raw` is stored unmodified, so logs can be re-normalized if a mapping is corrected later.
 - `provider_miss_reason` holds the provider's own diagnostic where available (for example Anthropic `diagnostics.cache_miss_reason`, OpenAI `prompt_cache_diagnostics`).
+- `route` (optional) names the region, account or endpoint that served the request. A miss with no content change and a different route than the previous request is a routing miss (3.6).
+- `n_blocks` is the number of content blocks in the conversation part of the request. A miss where the request grew by at least the provider's lookback window (20 on Anthropic) since the previous request is a lookback miss (3.6).
 - `rebase` is `true` when the harness intentionally rewrote the prefix (section 6 of the [design guide](../docs/design-guide.md#6-rebase-points-when-its-free-to-rebuild)).
 
 ### 2.1 Usage normalization
@@ -189,8 +193,10 @@ Each break is classified, in this order:
 | `planned` | `rebase = true` on request `j` |
 | `expected` | The preceding event's declared `expected_changes` cover the first changed section |
 | `expiry` | No section hash changed, and the time since `j−1` exceeds the provider's measured cache lifetime |
+| `routing` | No section hash changed, and `route` differs from request `j−1` |
+| `lookback` | No section hash changed, and `n_j − n_{j−1}` is at least the provider's lookback window (`lookback_blocks` in the support matrix) |
 | `content` | A section hash changed that the scenario did not allow. Attributed to the **first** changed section in request order. |
-| `provider` | No section changed and the gap was inside the lifetime (eviction or routing on the provider side) |
+| `provider` | No section changed, the gap was inside the lifetime, and nothing above applies (eviction or routing on the provider side) |
 
 The **cost of a break** is the extra input cost compared with having read the whole previous prefix:
 
@@ -200,7 +206,7 @@ ideal_j   = p_in · ( r·A_j + w_t·max(0, P_j − A_j) + U_j )
 ΔC_j      = C_j − ideal_j
 ```
 
-The report lists breaks per 100 requests by class, and the share of `Σ ΔC` attributed to each section. This yields findings like "40% of break cost came from `tool:spawn_agent`".
+The report lists breaks per 100 requests by class, and the share of `Σ ΔC` attributed to each section. Breaks of class `expiry`, `routing`, `lookback` and `provider` are attributed to a pseudo-section with that name in parentheses, for example `(routing)`. This yields findings like "40% of break cost came from `tool:spawn_agent`" or "most break cost came from `(expiry)`".
 
 ### 3.7 Unexpected changes (byte-diff oracle)
 
@@ -384,6 +390,7 @@ Every report includes:
 - provider, surface, model, and date of the runs
 - support matrix version and price table version
 - per scenario: `M`, `RPW`, `K_e` by event type, breaks by class, break cost by section, `UC`, `D`, `CS`, `CPS`, `WW`, the `M(t)` curve, `RS`, all quality metrics with CIs, and the outcome
+- per **source** of cache misses (the scenario's `category`: layout, dynamic, params, capability, context, session, lifetime, routing, breakpoints, sharing): the mean `M` and the number of scenarios passed, per strategy
 - in comparison mode: the regression table (5.4) and, when several strategies are compared, the cost–quality frontier
 - the run logs (or a link to them), so results can be re-scored and verified
 

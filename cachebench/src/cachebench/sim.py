@@ -5,6 +5,9 @@ that matter to a harness:
 
 - exact-prefix matching over an ordered list of content units
   (model → tools → system → messages), hashed cumulatively
+- request settings in the prefix, as in Anthropic's invalidation table:
+  ``speed`` sits before the system prompt; ``tool_choice``, ``thinking``,
+  effort and whether images are present sit before the messages
 - explicit breakpoints (``cache_control`` on a block) and top-level automatic
   caching (a breakpoint on the last unit)
 - a lookback window: a breakpoint only finds entries within ``lookback`` units
@@ -14,8 +17,13 @@ that matter to a harness:
   or HTTP-400-style rejection to mimic surfaces that don't support them
 
 ``ScriptedModel`` is a deterministic stand-in for the LLM. It picks tools by
-keyword, and with probability ``p_ignore_removal_note`` it ignores a text note
-saying a tool was removed (the "note at the end" quality trap).
+keyword, follows a forced ``tool_choice`` or a "Use the `X` tool" line, answers
+"recall <key>" questions from the latest ``key = value`` line it can see, and
+with probability ``p_ignore_removal_note`` it ignores a text note saying a
+tool was removed (the "note at the end" quality trap).
+
+Lookback counts every content block as one position (no collapsing of
+tool_use runs), like the stricter surfaces.
 
 Token counts are estimated as ``len(bytes) // 4``. This is a model of caching
 behaviour, not of any provider's exact numbers.
@@ -73,6 +81,19 @@ def _text_of(message: dict[str, Any]) -> str:
     return " ".join(b.get("text", "") for b in c or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+def _all_text(request: dict[str, Any]) -> str:
+    """All prompt text in request order: system first, then messages."""
+    parts = []
+    system = request.get("system")
+    if isinstance(system, str):
+        parts.append(system)
+    elif isinstance(system, list):
+        parts.extend(b.get("text", "") for b in system if isinstance(b, dict))
+    for m in request.get("messages", []) or []:
+        parts.append(_text_of(m))
+    return "\n".join(parts)
+
+
 class ScriptedModel:
     DEFAULT_RULES: list[tuple[str, str]] = [
         ("jira", "jira_search"),
@@ -85,6 +106,8 @@ class ScriptedModel:
         ("list", "search_docs"), ("find", "search_docs"), ("search", "search_docs"), ("which", "search_docs"),
         ("compare", "read_file"), ("explain", "read_file"), ("network", "read_file"),
     ]
+    _STEER = re.compile(r"Use the `([^`]+)` tool for this step\.")
+    _RECALL = re.compile(r"\brecall (?:my )?([a-z_]+)", re.I)
     _REMOVED = re.compile(r"Tool `([^`]+)` is no longer available")
     _ADDED = re.compile(r"Tool `([^`]+)` is now available\.[^\n]*?(?:Input schema: (\{[^\n]*\}))?\s*$", re.M)
 
@@ -117,8 +140,21 @@ class ScriptedModel:
             for name in self._REMOVED.findall(t):
                 if name in candidates and self.rng.random() >= self.p_ignore:
                     candidates.pop(name)
-        # Match on the user's request only, not on harness notes in the same message.
-        text = "\n".join(line for line in _text_of(last).splitlines() if not line.startswith("[harness]")).lower()
+        forced = request.get("tool_choice") or {}
+        if forced.get("type") == "tool" and forced.get("name") in candidates:
+            return [self._tool_use(forced["name"], candidates[forced["name"]])]
+        raw = _text_of(last)
+        steer = self._STEER.search(raw)
+        if steer and steer.group(1) in candidates:
+            return [self._tool_use(steer.group(1), candidates[steer.group(1)])]
+        recall = self._RECALL.search(raw)
+        if recall:
+            key = recall.group(1)
+            found = re.findall(rf"\b{re.escape(key)} = (\S+)", _all_text(request))
+            return [{"type": "text", "text": f"{key} is {found[-1]}" if found else f"I don't know your {key}."}]
+        # Match on the user's request only, not on harness notes or context in the same message.
+        text = "\n".join(line for line in raw.splitlines() if not line.startswith("[harness]"))
+        text = re.sub(r"<context>.*?</context>", "", text, flags=re.S).lower()
         for kw, tool in self.rules:
             if kw in text:
                 if tool in candidates:
@@ -146,12 +182,19 @@ class SimulatedAnthropic:
         units = [_Unit(canonical_json({"model": request.get("model")}), None)]
         for t in request.get("tools", []) or []:
             units.append(_Unit(canonical_json(strip_cache_markers(t)), _tier(t.get("cache_control"))))
+        units.append(_Unit(canonical_json({"speed": request.get("speed")}), None))
         system = request.get("system")
         if isinstance(system, str):
             units.append(_Unit(canonical_json({"system": system}), None))
         elif isinstance(system, list):
             for b in system:
                 units.append(_Unit(canonical_json({"system": strip_cache_markers(b)}), _tier(b.get("cache_control"))))
+        has_images = any(isinstance(b, dict) and b.get("type") == "image"
+                         for m in request.get("messages", []) or [] if isinstance(m.get("content"), list)
+                         for b in m["content"])
+        units.append(_Unit(canonical_json({"tool_choice": request.get("tool_choice"), "thinking": request.get("thinking"),
+                                           "effort": (request.get("output_config") or {}).get("effort"),
+                                           "images": has_images}), None))
         for m in request.get("messages", []) or []:
             c = m.get("content")
             if isinstance(c, str):
@@ -211,16 +254,20 @@ class SimulatedAnthropic:
         total = tok
         bps = [i for i, u in enumerate(units) if u.tier]
 
+        life = lambda tier: self.cfg.ttl_seconds.get(tier or "5m", 300.0)  # noqa: E731
         read_idx = -1
         for b in sorted(bps, reverse=True):
             for i in range(b, max(-1, b - self.cfg.lookback), -1):
-                if cum_hash[i] in self._cache:
+                hit = self._cache.get(cum_hash[i])
+                # Conservative assumption: an entry only serves a breakpoint asking for
+                # the same or a shorter TTL, so moving to a longer TTL costs one write.
+                if hit is not None and life(hit[1]) >= life(units[b].tier):
                     read_idx = max(read_idx, i)
                     break
         read = cum_tok[read_idx] if read_idx >= 0 else 0
         if read_idx >= 0:
             _, tier = self._cache[cum_hash[read_idx]]
-            self._cache[cum_hash[read_idx]] = (now + self.cfg.ttl_seconds.get(tier, 300.0), tier)
+            self._cache[cum_hash[read_idx]] = (now + life(tier), tier)
 
         written, write_tier = 0, "5m"
         last_bp = max(bps) if bps else -1
@@ -228,7 +275,7 @@ class SimulatedAnthropic:
             for b in bps:
                 if b > read_idx and cum_tok[b] >= self.cfg.min_prefix:
                     tier = units[b].tier or "5m"
-                    self._cache[cum_hash[b]] = (now + self.cfg.ttl_seconds.get(tier, 300.0), tier)
+                    self._cache[cum_hash[b]] = (now + life(tier), tier)
             written = cum_tok[last_bp] - read
             write_tier = units[last_bp].tier or "5m"
 

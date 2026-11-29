@@ -1,6 +1,7 @@
 # A skill becomes available mid-session. Skill lists are often rendered into
 # the system prompt or a dispatcher tool's description, which breaks the cache.
 id: skills.load
+category: capability
 version: 1
 description: A SQL review skill is loaded and then used.
 setup:

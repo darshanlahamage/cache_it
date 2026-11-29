@@ -29,12 +29,28 @@ MISS_MIN_TOKENS = 1000
 MISS_MIN_SHARE = 0.05
 
 
+_SOURCE_BY_KIND = {"model": "model", "tools": "capability", "system": "layout", "params": "params",
+                   "history": "history-rewrite"}
+
+
 @dataclass
 class Miss:
-    cause: str            # planned | expiry | content | provider
+    cause: str            # planned | expiry | content | lookback | provider
     section: str | None   # first changed section for content misses
     lost_tokens: int
     extra_cost: float     # in base-input-token units
+    source: str = ""
+    """Best guess at the source: model, capability, layout, params, history-rewrite,
+    lifetime, breakpoints, routing-or-provider, planned."""
+
+
+def count_blocks(request: dict[str, Any]) -> int:
+    """Content blocks in the conversation (for the lookback check)."""
+    n = 0
+    for m in request.get("messages", request.get("input", [])) or []:
+        c = m.get("content") if isinstance(m, dict) else None
+        n += len(c) if isinstance(c, list) else 1
+    return n
 
 
 @dataclass
@@ -58,6 +74,7 @@ class CacheTracker:
         self.pricing = pricing or Pricing.from_entry(self.entry)
         self._sink = self._make_sink(sink)
         self._prev: dict[tuple[str, str], tuple[SplitRequest, Usage, float, dict[str, Any]]] = {}
+        self.lookback = self.entry.lookback_blocks
         self._seq: dict[str, int] = {}
 
     @staticmethod
@@ -109,7 +126,7 @@ class CacheTracker:
         miss = None
         prev = self._prev.get(key)
         if prev is not None:
-            miss = self._classify(prev, split, u, t_sent, rebuild)
+            miss = self._classify(prev, split, u, t_sent, rebuild, count_blocks(request) - count_blocks(prev[3]))
         self._prev[key] = (split, u, t_sent, request)
 
         rec = {
@@ -121,7 +138,7 @@ class CacheTracker:
             "section_hashes": split.as_log(), "message_hashes": list(split.message_hashes),
             "usage_raw": usage_raw, "usage": u.as_dict(),
             "provider_miss_reason": (response.get("diagnostics") or {}).get("cache_miss_reason") if isinstance(response, dict) else None,
-            "rebase": rebuild,
+            "rebase": rebuild, "n_blocks": count_blocks(request),
             "miss": vars(miss) if miss else None,
         }
         if self._sink:
@@ -129,7 +146,7 @@ class CacheTracker:
         return Record(rec, miss, u)
 
     def _classify(self, prev: tuple[SplitRequest, Usage, float, dict[str, Any]], cur: SplitRequest, u: Usage,
-                  t_sent: float, rebuild: bool) -> Miss | None:
+                  t_sent: float, rebuild: bool, blocks_added: int = 0) -> Miss | None:
         p_split, p_usage, p_time, _ = prev
         p_prefix = p_usage.cached_prefix
         lost = p_prefix - u.cache_read
@@ -143,10 +160,18 @@ class CacheTracker:
             cause = "content"
         elif life is not None and (t_sent - p_time) > life:
             cause = "expiry"
+        elif self.lookback and blocks_added >= self.lookback:
+            cause = "lookback"
         else:
             cause = "provider"
+        source = {"planned": "planned", "expiry": "lifetime", "lookback": "breakpoints",
+                  "provider": "routing-or-provider"}.get(cause, "")
+        if cause == "content":
+            kind = next((s.kind for s in cur.sections if s.name == changed), None) or (
+                "tools" if (changed or "").startswith("tool:") else changed or "")
+            source = _SOURCE_BY_KIND.get(kind, kind)
         a = min(p_prefix, u.total_input)
         tier = next(iter(u.cache_write), "5m")
         ideal = self.pricing.read * a + self.pricing.write_multiplier(tier) * max(0, u.cached_prefix - a) + u.uncached_input
         extra = self.pricing.input_cost(u) - ideal
-        return Miss(cause, changed if cause == "content" else None, lost, round(max(0.0, extra), 2))
+        return Miss(cause, changed if cause == "content" else None, lost, round(max(0.0, extra), 2), source)

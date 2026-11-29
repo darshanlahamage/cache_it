@@ -2,6 +2,7 @@
 # the same type should share one cached prefix, and the first spawn should
 # warm it before the rest start.
 id: subagents.fanout
+category: lifetime
 version: 1
 description: The agent spawns four researchers on related tasks, twice.
 setup:

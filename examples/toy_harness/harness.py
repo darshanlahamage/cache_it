@@ -3,17 +3,22 @@
 It runs against cachebench's simulated provider, so the whole benchmark runs
 offline in seconds. The strategies differ only in how they handle the cache:
 
-- ``baseline``      correctness reference: every capability change rebuilds
-                    the request (METHOD §1). Always correct, often expensive.
+- ``baseline``      correctness reference: anything that changes the prompt
+                    rebuilds it (METHOD §1). Always correct, often expensive.
 - ``naive``         common real-world mistakes: a timestamp in the system
                     prompt, tool lists rewritten in place, agent/skill lists
-                    inside tool descriptions, inexact session rebuilds, and
-                    subagent tasks inside the subagent's system prompt.
-- ``notes``         keeps the prefix stable but announces removals with a
+                    inside tool descriptions, inexact session rebuilds,
+                    subagent tasks inside the subagent's system prompt,
+                    memory and tenant name in the system prompt, a sliding
+                    context window, a forced ``tool_choice`` per turn,
+                    round-robin across regions, one fixed TTL, and a single
+                    breakpoint on the last block.
+- ``notes``         like ``stableprefix``, but announces tool removals with a
                     note at the end of the conversation (the quality trap).
-- ``stableprefix``  uses the stableprefix library: exact session store,
-                    capability ledger (native tool changes where supported),
-                    layout check.
+- ``stableprefix``  uses the stableprefix library: layout planner, exact
+                    session store, capability ledger, batched context
+                    trimming, per-turn context in the turn, TTL advisor,
+                    sticky routing, and the layout check.
 
 The variant name chooses the strategy; ``candidate`` means ``stableprefix``.
 """
@@ -28,8 +33,14 @@ from typing import Any
 from cachebench import Event, SetupContext, ToolCall, TurnResult
 from cachebench.sim import ScriptedModel, SimConfig, SimulatedAnthropic
 
-from stableprefix import CapabilityLedger, LayoutCheck, Policy, SessionStore
+from stableprefix import (
+    CapabilityLedger, ContextManager, ContextPolicy, LayoutCheck, LayoutConfig, LayoutPlanner, Policy, Segment,
+    SessionStore, TTLAdvisor, pick_endpoint, turn_message,
+)
 from stableprefix.backends import MemoryBackend
+from stableprefix.context import message_tokens
+from stableprefix.matrix import ttl_seconds
+from stableprefix.params import steer_text
 
 TARGET = ("anthropic", "anthropic-api", "claude-opus-5-5")
 SUBAGENT_SYSTEM = (
@@ -41,6 +52,8 @@ WORKSPACE = {
     "README.md": "# Demo\n\n1. Install\n2. Run\n",
 }
 MAX_STEPS = 4
+SP = ("stableprefix", "notes")
+FILLER = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. "
 
 
 def _ephemeral() -> dict[str, str]:
@@ -73,9 +86,25 @@ class ToyHarness:
             raise ValueError(f"unknown strategy {self.strategy!r}")
         self.rec = setup.recorder
         self.clock = setup.clock
+        opts = setup.scenario.setup
         self.model_id = self.original_model = TARGET[2]
-        self.provider = SimulatedAnthropic(self.clock, SimConfig(),
-                                           ScriptedModel(seed=setup.run_index, p_ignore_removal_note=0.5))
+        self.regions: list[str] = list(opts.get("regions") or ["default"])
+        self.healthy = set(self.regions)
+        self.providers = {r: SimulatedAnthropic(self.clock, SimConfig(),
+                                                ScriptedModel(seed=setup.run_index, p_ignore_removal_note=0.5))
+                          for r in self.regions}
+        self.rr = 0
+        self.tenant: str | None = opts.get("tenant")
+        self.memory: dict[str, str] = dict(opts.get("memory") or {})
+        self.memory_at_start = dict(self.memory)
+        self.memory_dirty = False
+        self.pending_context: list[tuple[str, str]] = []
+        self.budget: int | None = opts.get("context_budget")
+        self.output_chars: int = int(opts.get("tool_output_chars", 0))
+        self.attachments = 0
+        self.cold = False
+        self.last_sent: float | None = None
+        self.session_no = 0
         self.system_text = setup.system_prompt
         self.tools: dict[str, dict[str, Any]] = {t["name"]: copy.deepcopy(t) for t in setup.tools}
         self.tool_order = [t["name"] for t in setup.tools]          # naive keeps insertion order
@@ -83,7 +112,8 @@ class ToyHarness:
         self.agents: dict[str, str] = {}
         self.workspace = dict(WORKSPACE)
         self.writes_this_turn: list[str] = []
-        self.sid = f"{setup.scenario.id}-{setup.variant}-{setup.run_index}"
+        self.sid_base = f"{setup.scenario.id}-{setup.variant}-{setup.run_index}"
+        self.sid = self.sid_base
         self.pending_rebuild = True
         self.last_request: dict[str, Any] | None = None
         # history storage
@@ -97,6 +127,12 @@ class ToyHarness:
             self.ledger = CapabilityLedger(TARGET, policy=policy)
             self.ledger.add_tools(list(self.tools.values()))
             self.check = LayoutCheck(mode="collect")
+            # The simulator counts every block as a lookback position; the ledger already orders tools.
+            self.planner = LayoutPlanner(LayoutConfig.for_target(TARGET, collapse_tool_runs=False, sort_tools=False))
+            self.ttl = TTLAdvisor.for_target(TARGET, min_samples=3)
+            self.cur_ttl = self.ttl.default
+        if self.budget:
+            self.ctx = ContextManager(ContextPolicy(high_watermark=self.budget, low_watermark=int(self.budget * 0.5)))
         return self.sid
 
     # ------------------------------------------------------------------
@@ -166,17 +202,44 @@ class ToyHarness:
             return [copy.deepcopy(self.tools[n]) for n in sorted(self.tools)]
         return self.plan.tools
 
+    def _tenant_line(self) -> str:
+        return f"You are the support assistant for {self.tenant}. Follow {self.tenant}'s policies." if self.tenant else ""
+
+    @staticmethod
+    def _memory_text(memory: dict[str, str]) -> str:
+        return "User memory:\n" + "\n".join(f"{k} = {v}" for k, v in sorted(memory.items())) if memory else ""
+
     def _system(self) -> list[dict[str, Any]]:
+        """System prompt for naive and baseline (one block)."""
         text = self.system_text
         if self.strategy == "naive":
+            if self.tenant:                      # tenant first: nothing is shared across tenants
+                text = self._tenant_line() + "\n" + text
+            if self.memory:
+                text += "\n" + self._memory_text(self.memory)
             now = datetime.fromtimestamp(self.clock.now(), timezone.utc).strftime("%Y-%m-%d %H:%M")
             text += f"\nCurrent time: {now} UTC."
-        elif self.strategy == "baseline" and (self.skills or self.agents):
-            text += self._catalog_text(self.skills, self.agents)
-        elif self.strategy in ("stableprefix", "notes") and (self.plan.catalogs["skill"] or self.plan.catalogs["subagent"]) \
-                and self._catalog_snapshot is not None:
-            text += self._catalog_text(*self._catalog_snapshot)
+        else:  # baseline
+            if self.skills or self.agents:
+                text += self._catalog_text(self.skills, self.agents)
+            for extra in (self._tenant_line(), self._memory_text(self.memory)):
+                if extra:
+                    text += "\n" + extra
         return [{"type": "text", "text": text, "cache_control": _ephemeral()}]
+
+    def _segments(self) -> list[Segment]:
+        """System prompt for stableprefix and notes: split by how widely it is shared."""
+        segs = [Segment("instructions", self.system_text, "global")]
+        if self.tenant:
+            segs.append(Segment("tenant", self._tenant_line(), "tenant"))
+        session_text = ""
+        if (self.plan.catalogs["skill"] or self.plan.catalogs["subagent"]) and self._catalog_snapshot is not None:
+            session_text += self._catalog_text(*self._catalog_snapshot).strip()
+        if self.memory_at_start:
+            session_text += ("\n" if session_text else "") + self._memory_text(self.memory_at_start)
+        if session_text:
+            segs.append(Segment("session", session_text, "session"))
+        return segs
 
     @staticmethod
     def _catalog_text(skills: dict[str, str], agents: dict[str, str]) -> str:
@@ -185,15 +248,70 @@ class ToyHarness:
             lines.append("Available subagents: " + ", ".join(f"{k} ({v})" for k, v in sorted(agents.items())))
         return "\n".join(lines)
 
-    def _request(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
+    def _request(self, messages: list[dict[str, Any]], force_tool: str | None = None) -> dict[str, Any]:
+        if self.strategy in SP:
+            ttl = "1h" if self.cur_ttl == "1h" else None
+            self.planner.cfg.stable_ttl = self.planner.cfg.history_ttl = ttl
+            params: dict[str, Any] = {"max_tokens": 1024}
+            if self.plan.tool_choice:
+                params["tool_choice"] = self.plan.tool_choice
+            return self.planner.build(model=self.model_id, tools=self._tool_list(), segments=self._segments(),
+                                      messages=messages, params=params).request
+        if self.strategy == "naive" and self.budget:
+            messages = self._window(messages)
         tools = self._tool_list()
         if tools:
             tools[-1]["cache_control"] = _ephemeral()
         req: dict[str, Any] = {"model": self.model_id, "max_tokens": 1024, "tools": tools,
                                "system": self._system(), "messages": _with_breakpoint(messages)}
-        if self.strategy in ("stableprefix", "notes") and self.plan.tool_choice:
-            req["tool_choice"] = self.plan.tool_choice
+        if force_tool:
+            req["tool_choice"] = {"type": "tool", "name": force_tool}
         return req
+
+    def _window(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Naive sliding window: drop the oldest messages until the history fits."""
+        msgs = list(messages)
+        while len(msgs) > 1 and message_tokens(msgs) > (self.budget or 0):
+            msgs.pop(0)
+        while len(msgs) > 1 and not (msgs[0]["role"] == "user" and not any(
+                isinstance(b, dict) and b.get("type") == "tool_result" for b in (msgs[0]["content"] if isinstance(msgs[0]["content"], list) else []))):
+            msgs.pop(0)
+        return msgs
+
+    def _route(self) -> str:
+        if self.strategy == "naive":            # round-robin load balancing
+            pool = [r for r in self.regions if r in self.healthy]
+            self.rr += 1
+            return pool[self.rr % len(pool)]
+        return pick_endpoint(self.sid_base, self.regions, self.healthy)
+
+    def _send(self, req: dict[str, Any], *, session_id: str, agent_type: str = "main") -> dict[str, Any]:
+        region = self._route()
+        resp = self.providers[region].create(req)
+        self.rec.record(req, resp, session_id=session_id, agent_type=agent_type, route=region)
+        return resp
+
+    def _is_cold(self) -> bool:
+        if self.cold:
+            return True
+        if self.last_sent is None or self.strategy not in SP:
+            return False
+        return self.clock.now() - self.last_sent > ttl_seconds(self.cur_ttl)
+
+    def _maybe_trim(self) -> None:
+        """Batched trimming with watermarks (stableprefix, notes, baseline). Naive uses a sliding window."""
+        if not self.budget or self.strategy == "naive":
+            return
+        history = self._history()
+        decision = self.ctx.decide(message_tokens(history), cache_cold=self.strategy in SP and self._is_cold())
+        if decision.action != "trim":
+            return
+        trimmed, removed, _enough = self.ctx.apply(history, decision)
+        if removed:
+            self.store.rewrite(self.sid, trimmed)
+            if self.strategy in SP:
+                self.planner.reset()
+            self.rec.mark_rebase()
 
     def _allowed(self) -> set[str]:
         if self.strategy in ("stableprefix", "notes"):
@@ -206,6 +324,9 @@ class ToyHarness:
     def run_turn(self, session_id: str, user_message: str) -> TurnResult:
         self.writes_this_turn = []
         prefix_note = ""
+        force_tool = None
+        if user_message.startswith("/search "):          # a slash command that must use one tool
+            force_tool, user_message = "search_docs", user_message[len("/search "):]
         if self.strategy in ("stableprefix", "notes"):
             self.plan = self.ledger.plan_next_request(now=self.clock.now())
             if not hasattr(self, "_catalog_snapshot") or self.plan.rebuild:
@@ -216,22 +337,43 @@ class ToyHarness:
                 prefix_note = "\n".join(self.plan.notes) + "\n\n"
             if self.plan.rebuild and self.plan.reason != "session start":
                 self.rec.mark_rebase()
-        elif self.strategy == "baseline" and self.pending_rebuild:
+        elif self.strategy == "baseline" and (self.pending_rebuild or self.memory_dirty or force_tool):
             if self.last_request is not None:
                 self.rec.mark_rebase()
-            self.pending_rebuild = False
+            self.pending_rebuild = self.memory_dirty = False
+        self._maybe_trim()
 
-        self._append([{"role": "user", "content": prefix_note + user_message}])
+        text = prefix_note + user_message
+        if self.strategy in SP:
+            if force_tool:      # a hint in the turn instead of changing tool_choice (keeps the cache)
+                text = steer_text(force_tool) + "\n" + text
+            msg = turn_message(text, self.pending_context or None)
+            self.pending_context = []
+        else:
+            msg = {"role": "user", "content": [{"type": "text", "text": text}]}
+        if self.attachments:
+            chunks = [{"type": "text", "text": f"Attached file part {i + 1}: " + FILLER * 3} for i in range(self.attachments)]
+            msg["content"] = msg["content"][:-1] + chunks + msg["content"][-1:]
+            self.attachments = 0
+        self._append([msg])
         calls: list[ToolCall] = []
         answer = ""
-        for _ in range(MAX_STEPS):
-            req = self._request(self._history())
-            if self.strategy in ("stableprefix", "notes") and self.last_request is not None:
+        for step in range(MAX_STEPS):
+            forced = force_tool if (step == 0 and self.strategy not in SP) else None
+            if self.strategy in SP:
+                # Change TTL only when the cache is cold anyway: moving to a longer TTL writes the prefix again.
+                if self.last_sent is None or self._is_cold():
+                    self.cur_ttl = self.ttl.recommend_at(self.clock.now())
+            req = self._request(self._history(), forced)
+            if self.strategy in SP and self.last_request is not None:
                 self.check.run(req, previous=self.last_request, rebuild=self.plan.rebuild)
-            resp = self.provider.create(req)
-            self.rec.record(req, resp, session_id=self.sid)
+            if forced and self.strategy == "baseline":
+                self.rec.mark_rebase()
+            resp = self._send(req, session_id=self.sid)
             self.last_request = req
-            if self.strategy in ("stableprefix", "notes"):
+            self.last_sent, self.cold = self.clock.now(), False
+            if self.strategy in SP:
+                self.ttl.observe(self.clock.now())
                 self.ledger.mark_sent(self.clock.now())
                 self.plan.rebuild = False
             self._append([{"role": "assistant", "content": resp["content"]}])
@@ -249,6 +391,8 @@ class ToyHarness:
         return TurnResult(answer, calls)
 
     def _execute(self, name: str, args: dict[str, Any]) -> str:
+        if name == "read_file" and self.output_chars:
+            return "read_file ok\n" + (FILLER * (self.output_chars // len(FILLER) + 1))[: self.output_chars]
         if name == "write_file":
             self.writes_this_turn.append(args.get("path", "?"))
             return "written"
@@ -300,6 +444,7 @@ class ToyHarness:
                 if hasattr(self, "ledger") and t != "hot_cache_evicted":
                     self.ledger = CapabilityLedger.from_dict(json.loads(json.dumps(self.ledger.to_dict())),
                                                              policy=self.ledger.policy)
+                    self.planner.reset()     # a new process does not know where the last request ended
         elif t == "compaction":
             history = self._history()
             summary = {"role": "user", "content": f"Summary of the conversation so far ({len(history)} messages): "
@@ -308,16 +453,43 @@ class ToyHarness:
                 self.hot, self.event_store = [summary], [self._to_event(summary)]
             else:
                 self.store.rewrite(self.sid, [summary])
+                if self.strategy in SP:
+                    self.planner.reset()
             self.rec.mark_rebase()
         elif t == "model_fallback":
             self.model_id = self.original_model if p.get("model") == "original" else p["model"]
+            self.cold = True
             if self.strategy != "naive":
                 self.rec.mark_rebase()
+        elif t == "memory_updated":
+            self.memory[p["key"]] = str(p["value"])
+            if self.strategy in SP:          # per-turn context: goes into the next user message
+                self.pending_context.append(("memory", f"{p['key']} = {p['value']}"))
+            else:
+                self.memory_dirty = True
+        elif t == "files_attached":
+            self.attachments = int(p.get("count", 1))
+        elif t == "new_session":
+            self.session_no += 1
+            self.tenant = p.get("tenant", self.tenant)
+            self.sid = f"{self.sid_base}~s{self.session_no}"
+            self.last_request = None
+            if self.strategy == "naive":
+                self.hot, self.event_store = [], []
+            if self.strategy in SP:
+                self.planner.reset()
+        elif t == "region_outage":
+            # "@home" = the region this session is currently routed to
+            region = pick_endpoint(self.sid_base, self.regions, self.healthy) if p["region"] == "@home" else p["region"]
+            self.down = region
+            self.healthy.discard(region)
+            self.cold = True
+        elif t == "region_restored":
+            self.healthy.add(self.down if p["region"] == "@home" else p["region"])
         elif t == "retry":
             if self.last_request is not None:
                 req = self.last_request if self.strategy != "naive" else self._request(self._history()[:-1] or self._history())
-                resp = self.provider.create(req)
-                self.rec.record(req, resp, session_id=self.sid)
+                self._send(req, session_id=self.sid)
         elif t == "idle":
             pass
         else:
@@ -338,8 +510,7 @@ class ToyHarness:
             req = {"model": self.model_id, "max_tokens": 1024, "tools": tools,
                    "system": [{"type": "text", "text": system, "cache_control": _ephemeral()}],
                    "messages": [{"role": "user", "content": [{"type": "text", "text": user}]}]}
-            resp = self.provider.create(req)
-            self.rec.record(req, resp, session_id=f"{self.sid}:sub{i}", agent_type=agent)
+            self._send(req, session_id=f"{self.sid}:sub{i}", agent_type=agent)
 
     def check_outcome(self, session_id: str, outcome: dict[str, Any]) -> bool | None:
         if "file_unchanged" in outcome:

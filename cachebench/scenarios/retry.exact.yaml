@@ -1,6 +1,7 @@
 # A request is retried after a transient failure. The retry must resend the
 # identical bytes; re-rendering risks drift.
 id: retry.exact
+category: session
 version: 1
 description: Two retries in a short session.
 setup:

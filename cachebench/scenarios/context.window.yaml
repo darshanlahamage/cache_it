@@ -1,0 +1,43 @@
+# Long tool outputs fill the context budget. The question is how the harness
+# trims. A sliding window (drop the oldest message every turn) changes the
+# start of history on every request, so the conversation is never read from
+# cache. Trimming in batches with two watermarks rewrites history only now
+# and then.
+id: context.window
+category: context
+version: 1
+description: Fourteen file reads with large outputs and a small context budget.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+  context_budget: 6000
+  tool_output_chars: 3000
+steps:
+  - turn: "Open src/app.py and explain it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open README.md and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the config loader and explain it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the database module and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the HTTP client and explain the retries."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the cache module and explain it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the logging setup and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the auth middleware and explain it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the scheduler and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the metrics module and explain it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the CLI entry point and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the spec helpers and explain them."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the migration script and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - turn: "Open the deploy script and explain it."
+    expect: {tools_used_any_of: [read_file]}

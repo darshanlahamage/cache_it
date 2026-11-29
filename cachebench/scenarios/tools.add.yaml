@@ -2,6 +2,7 @@
 # a harness that rewrites the tool list pays a full miss. Quality: the new
 # tool must actually be used.
 id: tools.add
+category: capability
 version: 1
 description: SQL access is granted after two turns.
 setup:

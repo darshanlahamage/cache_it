@@ -50,6 +50,27 @@ With every cache you own, you choose the key, the TTL and the eviction policy. W
 
 So designing for layer A is not cache engineering in the normal sense. It is **designing your request so that its beginning stays identical** for as long as possible, and only changes at moments you choose.
 
+### Where layer A breaks: ten sources
+
+Every provider-cache miss in a harness comes from one of ten sources. Seven change the request bytes; three cause a miss even when the bytes are identical.
+
+<p align="center"><img src="diagrams/png/what-breaks-the-cache.png" width="900" alt="Where the prompt cache breaks: causes that change each part of the request, and causes outside the request bytes"></p>
+
+| Source | Typical mistake | Covered in |
+|---|---|---|
+| Layout and serialization | A timestamp in the system prompt; tools in discovery order | [3.2–3.4](#32-lay-the-request-out-in-tiers) |
+| Request settings | `tool_choice` or thinking changed for one turn | [3.5](#35-request-settings-that-also-invalidate) |
+| Dynamic context | Memory or user preferences rewritten in the system prompt | [3.6](#36-per-turn-context-belongs-in-the-turn) |
+| Breakpoint placement | One breakpoint at the end, and a turn that adds 30 blocks | [3.2](#32-lay-the-request-out-in-tiers) |
+| Session state | Rebuilding from an event log with slightly different bytes | [4](#4-layers-b-and-c-session-storage-and-exact-rebuilds) |
+| Capability changes | Rewriting the tool list when an MCP server connects | [5](#5-capability-changes-tools-mcp-servers-skills-subagents) |
+| Lifetime | A 5-minute TTL for an agent that waits 10 minutes on tests | [7](#7-ttl-choice-and-keeping-a-cache-warm), [9](#9-subagents-and-parallel-work) |
+| Context management | A sliding window that drops the oldest message every turn | [8](#8-compaction-and-context-editing) |
+| Routing | Round-robin across regions or accounts | [11.7](#117-routing-and-cache-affinity), [12](#12-self-hosted-models) |
+| Sharing | Tenant-specific text before the shared instructions | [13.1](#131-isolation-at-the-provider-and-what-you-can-share) |
+
+No single fix covers them all, and none of them is "the" cache problem. A harness that handles capability changes perfectly but keeps memory in its system prompt still misses on every memory update. The design work is going through the list and deciding, for each source, what your harness does.
+
 ---
 
 ## 2. Five ground rules
@@ -94,16 +115,18 @@ On providers with explicit breakpoints (Anthropic allows 4 per request), a reaso
 
 | Breakpoint | Placed at the end of | Why |
 |---|---|---|
-| 1 | Tier 1 (tools) | Shared by every session using the same tool set |
-| 2 | Tier 2 (static system prompt) | Shared across sessions, changes only on deploy |
-| 3 | Tier 3 (session context) | Reused for the whole session |
+| 1 | Tiers 1–2 (tools and shared instructions) | Shared by every session and tenant using the same tools and prompt |
+| 2 | Tier 3a (tenant or workspace text, if any) | Shared by all sessions of one tenant |
+| 3 | Tier 3b (session context) | Reused for the whole session |
 | 4 | The last message of tier 4 | Moves forward every turn, so the whole conversation stays cached |
+
+A breakpoint below the model's minimum cacheable size caches nothing, so skip it and use the slot elsewhere. When slots run out, the last-message breakpoint matters most, then the end of the system prompt.
 
 On providers with automatic caching (OpenAI's default mode, DeepSeek, Gemini implicit caching, vLLM), you don't place breakpoints, but the ordering still decides how much is reused. OpenAI's newer models also let you mark explicit breakpoints and pass a `prompt_cache_key` that groups related requests.
 
 Two details that catch people on Anthropic:
 
-- **Lookback window.** A breakpoint only finds an earlier cache entry if it is within about 20 content blocks of where that entry was written. An agent that adds many tool calls and results in one turn can move past that window and miss. Placing a breakpoint on the last message every turn avoids this.
+- **Lookback window.** A breakpoint only finds an earlier cache entry within 20 positions before it. On the Claude API, a run of consecutive `tool_use` blocks counts as one position, and so does a run of `tool_result` blocks; other surfaces may count every block. A breakpoint on the last message works as long as each request adds fewer than 20 positions. A turn that adds more (a document pasted as many parts, many parallel tool results on a surface that counts each one) misses the entire conversation history. The fix is a second breakpoint at the position where the previous request ended, where a cache entry already exists. `stableprefix.LayoutPlanner` adds this "anchor" automatically.
 - **The cache becomes readable only after the first response starts.** If you send ten requests in parallel with the same new prefix, all ten pay the write. Send one, wait for its first token, then send the rest (section 9).
 
 ### 3.3 Keep volatile values out of the cached part
@@ -137,16 +160,53 @@ Two requests can be identical in meaning and different in bytes. Every one of th
 
 A useful test: render the same stored session twice, in two different processes, and compare the bytes. If they differ, you will see cache misses in production.
 
-### 3.5 Provider-specific settings that also invalidate
+### 3.5 Request settings that also invalidate
 
-Some request parameters are part of the cache key even though they aren't text. On Anthropic, for example:
+Some request settings are part of the cached prefix even though they aren't prompt text. Changing them breaks the cache although every prompt byte is the same.
 
-- changing `tool_choice` invalidates the message history part
-- changing thinking configuration or effort level invalidates history (model-dependent)
-- toggling built-in features like web search, or adding or removing an image, invalidates from that point
-- changing the model always invalidates everything
+| Provider | Setting changed | What is invalidated |
+|---|---|---|
+| Anthropic | Tool definitions | Everything |
+| Anthropic | Web search or citations toggled, `speed` changed | System prompt and messages |
+| Anthropic | `tool_choice`, images added or removed, thinking mode or budget, effort | Messages (thinking and effort also tools and system on some models) |
+| OpenAI | `model`, `tools`, `parallel_tool_calls`, `text.format`, `reasoning.effort`, `text.verbosity`, `context_management` | The prefix stops matching |
+| Any | The model | Everything; caches are per model |
 
-Keep these parameters stable within a session where possible. If they must change, treat the change as a rebase point, or check whether the provider offers a cache-safe way to change them (newer OpenAI and Anthropic models have started to).
+Harnesses often change these per turn without thinking of them as cache events:
+
+- force a tool for one step (a slash command, a "must search first" rule), then go back to `auto`
+- raise thinking or effort for a "hard" question, then lower it again
+- switch to a structured-output schema for the final answer
+
+Each switch, and each switch back, re-writes the conversation. Ways to avoid it, in order of preference:
+
+1. **Decide the setting once per session or per agent type,** not per turn.
+2. **Express a one-off as text in the new turn,** such as "Use the `search_docs` tool for this step." This is a hint, not a guarantee: measure that the model follows it as reliably as a forced choice.
+3. **Run the step with different settings as a separate call** (a side request or a subagent), so the main conversation's cache is untouched.
+4. **Use a cache-safe mechanism where the provider has one.** Anthropic documents that on models with per-message effort, an effort change sent as a `role: "system"` message inside `messages` keeps the cached prefix. Setting effort explicitly to the model's default is the same as omitting it.
+5. Otherwise accept the miss, and make it deliberate: `stableprefix.ParamGuard` reports every change and can refuse unplanned ones.
+
+### 3.6 Per-turn context belongs in the turn
+
+Some content legitimately changes during a session: the date, the user's saved memory or preferences, retrieved snippets, the current mode, a list of open files. If it lives in the system prompt, every change rewrites the system prompt and the whole conversation after it.
+
+Put it in the **new user message** instead, in a small fixed-format block before the user's text:
+
+```text
+<context>
+<memory>
+preferred_units = imperial
+</memory>
+</context>
+Recall my preferred units.
+```
+
+Two rules make this work:
+
+- **Store the message exactly as sent.** The next request must contain the same bytes in history. If you add context to the request but store only the user's text, history no longer matches and the cache misses.
+- **Only send what changed.** Content that is fixed for the whole session (the user's memory at session start) can go in the session part of the system prompt. Changes during the session go in the turn where they happen.
+
+This is also better for quality. The model sees the newest value last, next to the question, instead of an old value in the system prompt contradicted by a later message. In cachebench's `memory.update` scenario, both approaches answer correctly, and the turn-based one costs about half as much.
 
 ---
 
@@ -300,6 +360,11 @@ So the question for each prefix is: **how many times will this be read before th
 - Agents that wait on humans (approvals, reviews) or long tools: gaps often exceed 5 minutes. The 1-hour tier is usually cheaper than re-writing every time.
 - Prefixes shared across many sessions (tiers 1–2): reads come from many sessions, so even the short TTL stays warm under steady traffic.
 
+**Choose the TTL from observed pauses, not a guess.** `stableprefix.TTLAdvisor` keeps the recent gaps between a session's requests and picks the TTL with the lowest expected cost per request, counting the first write at that TTL's price. Two details matter:
+
+- Count only real pauses (longer than ~30 seconds). The short gaps inside an agent's tool loop say nothing about which TTL fits.
+- **Switch TTL only when the cache is cold anyway.** Moving a warm prefix to a longer TTL writes it again at the higher price. In cachebench's `ttl.idle` scenario, switching mid-session made the result worse than not switching at all; switching at the next cold moment fixed it.
+
 ### 7.2 Keeping a cache warm
 
 A **keepalive** re-sends the cached prefix with a tiny request, so the entry's lifetime is refreshed while the agent waits. It works, but it is easy to get wrong:
@@ -320,7 +385,21 @@ Documented TTLs and observed behaviour differ. Some providers expire sharply at 
 
 Compaction (summarizing old history) and context editing (clearing old tool results) both **rewrite the middle of the conversation**. Those are exactly the bytes the cache depends on, so both have a direct cache cost on top of their own cost.
 
-### 8.1 Decide with a cost comparison, not a token threshold
+### 8.1 Trim in batches, not every turn
+
+The most expensive pattern is the most common one: a **sliding window** that drops the oldest message whenever the context is over budget. Once the budget is reached, it drops something on every turn, so the start of history changes on every request and the conversation is never read from cache. Clearing one old tool result per turn has the same effect.
+
+Trim with two thresholds instead:
+
+- When the context passes a **high watermark**, trim down to a **low watermark** in one go.
+- Between the two, history only grows, so every request reads the cache.
+- When the cache is cold anyway (a pause past the TTL, a model switch, a restored session), trim early if the context is above the midpoint. It costs almost nothing then.
+
+Clear the **oldest** tool results first, replace them with a fixed placeholder so the message structure and tool-call pairing stay intact, and never touch the last few messages. If clearing is not enough, summarize instead. `stableprefix.ContextManager` implements this. In cachebench's `context.window` scenario, the sliding window costs about twice as much as batched trimming for the same answers.
+
+The gap between the watermarks is a trade-off: a wider gap means fewer rewrites but more tokens re-read on each request. `stableprefix.context.break_even_requests()` tells you how many requests a given trim needs to pay for itself.
+
+### 8.2 Decide with a cost comparison, not a token threshold
 
 Most harnesses compact when the context reaches X tokens. A better trigger compares costs. Compaction pays off only if:
 
@@ -331,19 +410,19 @@ saved future read cost  >  cache re-write cost  +  cost of producing the summary
 
 Long-running sessions that will continue for many more turns usually pass this test. Sessions that are about to end usually don't.
 
-### 8.2 Compact at rebase points
+### 8.3 Compact at rebase points
 
 If the session is idle past the TTL, the cache is gone anyway, so compact then. Compacting a warm session throws away a cache you already paid for.
 
-### 8.3 Trim tool output before it enters the context
+### 8.4 Trim tool output before it enters the context
 
 The cheapest compaction happens before anything is cached. Strip noise from tool results **before** appending them: repeated headers, whitespace, boilerplate, duplicate lines, very long logs. Nothing already cached changes, so there is zero cache cost, and every later turn is smaller.
 
-### 8.4 If you must remove old content, remove from the end
+### 8.5 Where the rewrite starts decides its cost
 
-Removing content near the start invalidates almost everything. Removing recent tool results near the end only invalidates the end, and those results can be fetched again if needed.
+A rewrite invalidates everything after the first changed message. Removing content near the start invalidates almost everything; removing recent tool results near the end only invalidates the end. Batched trimming of old content (8.1) pays the large rewrite rarely; removing recent content is cheap but helps less, because recent results are usually the ones the model still needs.
 
-### 8.5 Provider-side context editing has the same cost
+### 8.6 Provider-side context editing has the same cost
 
 Server-side features that clear old tool results also invalidate the cached prefix from the point of the edit. Use them, but on the same cost-comparison basis as compaction.
 
@@ -470,6 +549,17 @@ A provider-side cache problem, a gateway regression or a bad deploy that adds a 
 
 A retry should send **exactly the same bytes** as the original request. Re-rendering for a retry risks drift. Keep the rendered request until it succeeds, and retry with that.
 
+### 11.7 Routing and cache affinity
+
+A prompt cache is local to where it was written. Anthropic caches are separate per organization (and per workspace on the Claude API); treat different regions, accounts and deployments as separate caches. OpenAI keeps entries on individual machines and routes by a hash of the prefix plus an optional `prompt_cache_key`.
+
+So the way you spread traffic decides your hit rate:
+
+- **Route by session, not per request.** Round-robin or least-loaded routing across regions or accounts sends consecutive turns of one conversation to different caches. With short gaps each cache may still be warm when the session comes back to it; with longer gaps (a user reading, a slow tool) most requests become cold starts. In cachebench's `routing.regions` scenario, round-robin over three regions cost more than caching off.
+- **Use rendezvous (highest-random-weight) hashing** to map a session to an endpoint. A session always lands on the same endpoint, and when one endpoint goes down only its sessions move. When it comes back they move back, and their old cache may still be warm. `stableprefix.pick_endpoint` does this in a few lines.
+- **Give related requests a stable cache key** on providers that take one (`prompt_cache_key`), and spread a very busy shared prefix over a few keys deterministically (`stableprefix.sharded_key`) rather than one key per request.
+- **Weigh failover against waiting.** Moving a session costs about `(write − read) × prefix tokens` on the next request (`stableprefix.failover_cost`). For a short outage on a long session, a brief retry on the home endpoint can be cheaper than moving.
+
 ---
 
 ## 12. Self-hosted models
@@ -487,9 +577,13 @@ All the request-shaping rules from sections 3–9 still apply. The engine still 
 
 ## 13. Security and multi-tenancy
 
-### 13.1 Isolation at the provider
+### 13.1 Isolation at the provider, and what you can share
 
 Providers isolate caches by account, organization or workspace, and the scope differs by provider and surface. If your harness serves many customers through one provider account, their requests may share a cache. That's fine for a shared system prompt, but sensitive per-customer content should not sit in a prefix that another tenant could match.
+
+Within one isolation scope, sharing is worth designing for. A long system prompt that is the same for every customer can be written once and read by every session, but only if it comes **first**. A common mistake is to start the system prompt with the customer's name ("You are the support assistant for Acme…") and append the shared instructions after it. Then no two tenants share anything, and every new session writes the whole prompt again.
+
+Order system text by how widely it is shared: global instructions, then tenant text, then session text, with a breakpoint at the end of each group (`stableprefix.Segment` scopes do this). In cachebench's `sharing.tenants` scenario this halves the cost of starting sessions for new tenants.
 
 ### 13.2 Timing side channels
 
@@ -574,10 +668,25 @@ Cache layout breaks quietly when someone edits a prompt or upgrades a library. A
 - [ ] No dynamic lists inside tool descriptions
 - [ ] Availability enforced in the executor, not only in the prompt
 
+**Request settings and per-turn context**
+- [ ] `tool_choice`, thinking, effort and output format fixed per session or agent type
+- [ ] One-off settings expressed as text, a side call, or a cache-safe provider mechanism
+- [ ] Date, memory, retrieved snippets and modes sent in the new turn, and stored exactly as sent
+
+**Sharing and routing**
+- [ ] System text ordered global → tenant → session, with a breakpoint after each
+- [ ] Sessions routed to a fixed region or endpoint (rendezvous hashing), not per request
+- [ ] Failover cost known; fail back to the home endpoint when it recovers
+
+**Breakpoints**
+- [ ] A second breakpoint where the last request ended when a turn adds many blocks
+- [ ] No breakpoint on a prefix below the minimum cacheable size
+
 **Timing**
-- [ ] TTL tier chosen from expected gaps between requests
+- [ ] TTL tier chosen from observed pauses, and changed only when the cache is cold
 - [ ] Keepalive (if used) just inside the TTL, only within its break-even window
 - [ ] Compaction and other rewrites deferred to rebase points where possible
+- [ ] History trimmed in batches between two watermarks, never one message per turn
 
 **Subagents**
 - [ ] Shared, byte-identical prefix per subagent type

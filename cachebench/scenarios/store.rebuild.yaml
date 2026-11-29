@@ -1,6 +1,7 @@
 # The harness's own session cache loses the session and it is rebuilt
 # from durable storage. Tests whether the rebuilt request is byte-identical.
 id: store.rebuild
+category: session
 version: 1
 description: >
   Five turns, then the hot session cache (e.g. Redis) is evicted and the

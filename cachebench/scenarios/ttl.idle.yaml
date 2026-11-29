@@ -2,6 +2,7 @@
 # Gap lengths are expressed relative to the measured TTL from the
 # support matrix, so the same scenario works across providers.
 id: ttl.idle
+category: lifetime
 version: 1
 description: >
   A session with one pause inside the cache lifetime and one pause past it.

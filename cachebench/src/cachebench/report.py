@@ -35,6 +35,22 @@ def to_markdown(report: dict[str, Any]) -> str:
                 f"{_pct(s['s']['mean'])} | {ds_txt} | {_pct(s['q_stale']['mean'])} | {_pct(e.get('RS'))} | "
                 f"{ver.get('outcome', 'reference')} |")
     lines.append("")
+    cats = report.get("categories") or {}
+    if cats:
+        variants = [v for v in report.get("variants", []) if v != "baseline"]
+        lines.append("## By source of cache breaks")
+        lines.append("")
+        lines.append("Mean cost multiplier, and scenarios passed, per source the scenarios exercise.")
+        lines.append("")
+        lines.append("| source | " + " | ".join(variants) + " |")
+        lines.append("|---|" + "---|" * len(variants))
+        for cat, per_v in cats.items():
+            cells = []
+            for v in variants:
+                c = per_v.get(v)
+                cells.append("—" if not c else f"{_f(c['M'])} · {c['passed']}/{c['scenarios']} pass")
+            lines.append(f"| {cat} | " + " | ".join(cells) + " |")
+        lines.append("")
     lines.append("## Details")
     for sc, variants in report["scenarios"].items():
         for v, e in variants.items():

@@ -1,0 +1,45 @@
+# Three regions, each with its own cache. Round-robin load balancing sends
+# each request of a conversation to the next region, so a region sees the
+# session again only after a few pauses, often after its cache expired.
+# Sticky routing keeps a session in one region, moves it only during an
+# outage, and moves it back while the old cache may still be warm.
+# "@home" means the region the session is currently routed to.
+id: routing.regions
+category: routing
+version: 1
+description: Eight turns a couple of minutes apart over three regions, with a short outage of the home region.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+  regions: [eu-west, us-east, ap-south]
+steps:
+  - turn: "Open src/app.py and explain the main function."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: idle, duration: 0.4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find where main is called."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: idle, duration: 0.4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the caller and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: region_outage, region: "@home"}
+    expected_changes: {allowed: []}
+  - turn: "List the callers of main."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: region_restored, region: "@home"}
+    expected_changes: {allowed: []}
+  - turn: "Open README.md and list the setup steps."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: idle, duration: 0.4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find the unit specs for main."
+    expect: {tools_used_any_of: [search_docs]}
+  - event: {type: idle, duration: 0.4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the spec file and summarise it."
+    expect: {tools_used_any_of: [read_file]}
+  - event: {type: idle, duration: 0.4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find any other entry points."
+    expect: {tools_used_any_of: [search_docs]}

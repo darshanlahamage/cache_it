@@ -1,0 +1,23 @@
+# The user attaches a document split into many parts. A single breakpoint on
+# the last block looks back only 20 blocks for an earlier cache entry, so this
+# turn misses the whole conversation history. An extra breakpoint at the
+# previous request's end keeps it.
+id: breakpoints.lookback
+category: breakpoints
+version: 1
+description: Four turns, then a turn with 30 attached parts, then three more turns.
+setup:
+  system_prompt: fixtures/system/research-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+  tool_output_chars: 2000
+steps:
+  - turn: "Find the documents about rate limits."
+  - turn: "Summarise the first one."
+  - turn: "Summarise the second one."
+  - turn: "Compare the two."
+  - event: {type: files_attached, count: 30}
+    expected_changes: {allowed: [turn]}
+  - turn: "Compare the attached report with the two documents."
+  - turn: "Which parts of the report disagree with them?"
+  - turn: "Summarise the disagreement."
+  - turn: "Which document is most recent?"

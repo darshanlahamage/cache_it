@@ -3,92 +3,325 @@
   "$id": "https://github.com/darshanlahamage/cache_it/support-matrix/schema.json",
   "title": "cache_it support matrix",
   "type": "object",
-  "required": ["matrix_version", "updated", "entries"],
+  "required": [
+    "matrix_version",
+    "updated",
+    "entries"
+  ],
   "properties": {
-    "matrix_version": { "type": "string" },
-    "updated": { "type": "string", "format": "date" },
-    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+    "matrix_version": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
   },
   "$defs": {
     "support": {
       "description": "true / false when confirmed; 'conflicting' when sources disagree; null when unknown.",
       "oneOf": [
-        { "type": "boolean" },
-        { "type": "null" },
-        { "const": "conflicting" }
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "const": "conflicting"
+        }
       ]
     },
     "ttl_option": {
       "type": "object",
-      "required": ["ttl", "write_multiplier"],
+      "required": [
+        "ttl",
+        "write_multiplier"
+      ],
       "properties": {
-        "ttl": { "type": "string", "description": "e.g. '5m', '1h', '30m', '12h'" },
-        "write_multiplier": { "type": ["number", "null"] },
-        "default": { "type": "boolean" }
+        "ttl": {
+          "type": "string",
+          "description": "e.g. '5m', '1h', '30m', '12h'"
+        },
+        "write_multiplier": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "default": {
+          "type": "boolean"
+        }
       }
     },
     "source": {
       "type": "object",
-      "required": ["url", "checked_on"],
+      "required": [
+        "url",
+        "checked_on"
+      ],
       "properties": {
-        "url": { "type": "string" },
-        "checked_on": { "type": "string", "format": "date" },
-        "kind": { "enum": ["provider_docs", "issue_report", "probe", "article"] },
-        "note": { "type": "string" }
+        "url": {
+          "type": "string"
+        },
+        "checked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "kind": {
+          "enum": [
+            "provider_docs",
+            "issue_report",
+            "probe",
+            "article"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
       }
     },
     "entry": {
       "type": "object",
-      "required": ["id", "provider", "surface", "models", "prompt_cache", "tool_changes", "diagnostics", "sources"],
+      "required": [
+        "id",
+        "provider",
+        "surface",
+        "models",
+        "prompt_cache",
+        "tool_changes",
+        "diagnostics",
+        "sources"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "provider": { "type": "string" },
-        "surface": { "type": "string", "description": "API surface, e.g. anthropic-api, bedrock, vertex-google-managed, openai-responses" },
-        "models": { "type": "array", "items": { "type": "string" }, "description": "Model IDs or families this entry covers" },
+        "id": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "surface": {
+          "type": "string",
+          "description": "API surface, e.g. anthropic-api, bedrock, vertex-google-managed, openai-responses"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Model IDs or families this entry covers"
+        },
         "prompt_cache": {
           "type": "object",
           "properties": {
-            "activation": { "enum": ["explicit", "automatic", "explicit_or_automatic", "resource"] },
-            "top_level_automatic_accepted": { "$ref": "#/$defs/support" },
-            "max_breakpoints": { "type": ["integer", "null"] },
-            "min_prefix_tokens": { "type": ["integer", "null"] },
-            "read_multiplier": { "type": ["number", "null"] },
-            "ttl_options": { "type": "array", "items": { "$ref": "#/$defs/ttl_option" } },
-            "storage_billed_per_token_hour": { "$ref": "#/$defs/support" },
-            "isolation_scope": { "type": ["string", "null"], "description": "e.g. workspace, organization, account" },
-            "reads_count_toward_rate_limit": { "$ref": "#/$defs/support" },
-            "measured_expiry_seconds": { "type": ["number", "null"], "description": "From probes; null until probed" }
+            "activation": {
+              "enum": [
+                "explicit",
+                "automatic",
+                "explicit_or_automatic",
+                "resource"
+              ]
+            },
+            "top_level_automatic_accepted": {
+              "$ref": "#/$defs/support"
+            },
+            "max_breakpoints": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "min_prefix_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "read_multiplier": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ttl_options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ttl_option"
+              }
+            },
+            "storage_billed_per_token_hour": {
+              "$ref": "#/$defs/support"
+            },
+            "isolation_scope": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "e.g. workspace, organization, account"
+            },
+            "reads_count_toward_rate_limit": {
+              "$ref": "#/$defs/support"
+            },
+            "measured_expiry_seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "From probes; null until probed"
+            },
+            "read_multiplier_by_model": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "lookback_blocks": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
           }
         },
         "tool_changes": {
           "type": "object",
           "properties": {
-            "add_by_reference": { "$ref": "#/$defs/support" },
-            "add_by_value": { "$ref": "#/$defs/support" },
-            "remove": { "$ref": "#/$defs/support" },
-            "masking": { "$ref": "#/$defs/support" },
-            "mechanism": { "type": ["string", "null"] },
-            "beta_headers": { "type": "array", "items": { "type": "string" } }
+            "add_by_reference": {
+              "$ref": "#/$defs/support"
+            },
+            "add_by_value": {
+              "$ref": "#/$defs/support"
+            },
+            "remove": {
+              "$ref": "#/$defs/support"
+            },
+            "masking": {
+              "$ref": "#/$defs/support"
+            },
+            "mechanism": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "beta_headers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
         "diagnostics": {
           "type": "object",
           "properties": {
-            "miss_reason": { "$ref": "#/$defs/support" },
-            "mechanism": { "type": ["string", "null"] }
+            "miss_reason": {
+              "$ref": "#/$defs/support"
+            },
+            "mechanism": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "usage_fields": {
           "type": "object",
           "properties": {
-            "cache_read": { "type": ["string", "null"] },
-            "cache_write": { "type": ["string", "null"] },
-            "uncached_input": { "type": ["string", "null"] },
-            "input_includes_cached": { "type": ["boolean", "null"] }
+            "cache_read": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cache_write": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uncached_input": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "input_includes_cached": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
           }
         },
-        "notes": { "type": "array", "items": { "type": "string" } },
-        "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } }
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "request_params": {
+          "type": "object",
+          "properties": {
+            "invalidates_from": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "tools",
+                  "system",
+                  "messages",
+                  "all"
+                ]
+              },
+              "description": "Request setting -> first cache level its change invalidates"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "per_message_effort": {
+              "$ref": "#/$defs/support"
+            }
+          }
+        },
+        "routing": {
+          "type": "object",
+          "properties": {
+            "cache_key_param": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "per_key_rpm_hint": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        }
       }
     }
   }

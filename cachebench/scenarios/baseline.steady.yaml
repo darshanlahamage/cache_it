@@ -1,6 +1,7 @@
 # Steady multi-turn session with no events. Calibrates normal cache behaviour:
 # every turn should read the whole previous prefix.
 id: baseline.steady
+category: layout
 version: 1
 description: A plain five-turn coding session.
 setup:

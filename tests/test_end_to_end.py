@@ -51,3 +51,20 @@ def test_cli_roundtrip(tmp_path):
     subprocess.run(cmd, check=True, cwd=ROOT, capture_output=True)
     r = subprocess.run([sys.executable, "-m", "cachebench", "score", str(out)], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0 and "tools.add" in r.stdout and (out / "report.json").exists()
+
+
+def test_every_source_has_a_scenario_stableprefix_handles(tmp_path):
+    ids = {"context.window", "memory.update", "params.tool_choice", "routing.regions", "ttl.gaps",
+           "breakpoints.lookback", "sharing.tenants"}
+    rep = _run(tmp_path, ids, ["baseline", "naive", "stableprefix"], runs=2)
+    for sc in ids:
+        sp, nv = rep["scenarios"][sc]["stableprefix"], rep["scenarios"][sc]["naive"]
+        assert sp["verdict"]["outcome"] == "PASS", sc
+        assert sp["summary"]["M"]["mean"] < nv["summary"]["M"]["mean"], sc
+        assert sp["summary"]["s"]["mean"] in (None, 1.0), sc
+    # naive's misses are attributed to the right cause
+    breaks = rep["scenarios"]["routing.regions"]["naive"]["summary"]["break_cost_by_section"]
+    assert any(k in breaks for k in ("(routing)", "(expiry)"))
+    assert "history" in rep["scenarios"]["context.window"]["naive"]["summary"]["break_cost_by_section"]
+    assert "(lookback)" in rep["scenarios"]["breakpoints.lookback"]["naive"]["summary"]["break_cost_by_section"]
+    assert set(rep["categories"]) >= {"context", "dynamic", "params", "routing", "lifetime", "breakpoints", "sharing"}

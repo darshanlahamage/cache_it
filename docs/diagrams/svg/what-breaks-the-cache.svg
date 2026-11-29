@@ -1,45 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-label="Four events that break the prompt cache, and which part of the request each one changes">
-<title>Four events that break the prompt cache, and which part of the request each one changes</title>
-<rect width="960" height="340" rx="16" fill="#FFFFFF"/>
-<rect x="30.0" y="20.0" width="900.0" height="110.0" rx="14" fill="#F6FAFE" stroke="#9CC3EC" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="46.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2D5C8E" text-anchor="start" dominant-baseline="central">Request sent on every turn</text>
-<rect x="50.0" y="58.0" width="190.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
-<rect x="258.0" y="58.0" width="230.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
-<rect x="506.0" y="58.0" width="270.0" height="54.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
-<rect x="794.0" y="58.0" width="116.0" height="54.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
-<path d="M 242.0 85.0 L 255.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 490.0 85.0 L 503.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 778.0 85.0 L 791.0 85.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="45.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
-<rect x="273.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
-<rect x="491.0" y="200.0" width="200.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
-<rect x="714.0" y="200.0" width="216.0" height="86.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
-<path d="M 145.0 200.0 L 145.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
-<path d="M 373.0 200.0 L 373.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
-<path d="M 591.0 200.0 L 591.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
-<path d="M 822.0 200.0 L 822.0 165.0 L 721.0 165.0 L 721.0 115.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
-<text x="915.0" y="38.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#2D5C8E" text-anchor="end" dominant-baseline="central">cached from the left  →</text>
-<text x="145.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Tools</text>
-<text x="373.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">System prompt</text>
-<text x="641.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">History</text>
-<text x="852.0" y="85.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">New turn</text>
-<path d="M 255.0 85.0 L 246.0 80.5 L 246.0 89.5 Z" fill="#5B6573"/>
-<path d="M 503.0 85.0 L 494.0 80.5 L 494.0 89.5 Z" fill="#5B6573"/>
-<path d="M 791.0 85.0 L 782.0 80.5 L 782.0 89.5 Z" fill="#5B6573"/>
-<text x="145.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Capability change</text>
-<text x="145.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">tool, MCP server, skill or</text>
-<text x="145.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">subagent added or removed</text>
-<text x="373.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Changing value</text>
-<text x="373.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">timestamp or request ID</text>
-<text x="373.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">inside the prompt</text>
-<text x="591.0" y="223.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Inexact rebuild</text>
-<text x="591.0" y="247.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">session restored from storage</text>
-<text x="591.0" y="263.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">with different bytes</text>
-<text x="822.0" y="231.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">History rewrite</text>
-<text x="822.0" y="255.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">compaction or context editing</text>
-<path d="M 145.0 115.0 L 140.5 124.0 L 149.5 124.0 Z" fill="#D9603A"/>
-<path d="M 373.0 115.0 L 368.5 124.0 L 377.5 124.0 Z" fill="#D9603A"/>
-<path d="M 591.0 115.0 L 586.5 124.0 L 595.5 124.0 Z" fill="#D9603A"/>
-<path d="M 721.0 115.0 L 716.5 124.0 L 725.5 124.0 Z" fill="#D9603A"/>
-<text x="480.0" y="316.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">Dashed arrows: the event changes that part, so the cache breaks there and everything to its right is recomputed.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-label="Where the prompt cache breaks: causes that change each part of the request, and causes outside the request bytes">
+<title>Where the prompt cache breaks: causes that change each part of the request, and causes outside the request bytes</title>
+<rect width="960" height="560" rx="16" fill="#FFFFFF"/>
+<rect x="20.0" y="16.0" width="920.0" height="106.0" rx="14" fill="#F6FAFE" stroke="#9CC3EC" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="36.0" y="34.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#2D5C8E" text-anchor="start" dominant-baseline="central">Request bytes, cached from the left</text>
+<rect x="20.0" y="384.0" width="920.0" height="124.0" rx="14" fill="#FFF9EE" stroke="#E8C27E" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="36.0" y="402.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#7A4F12" text-anchor="start" dominant-baseline="central">Not in the bytes: same request, still a miss</text>
+<rect x="40.0" y="52.0" width="150.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="204.0" y="52.0" width="200.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<path d="M 192.0 77.0 L 201.0 77.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="418.0" y="52.0" width="130.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<path d="M 406.0 77.0 L 415.0 77.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="562.0" y="52.0" width="200.0" height="50.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<path d="M 550.0 77.0 L 559.0 77.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="776.0" y="52.0" width="144.0" height="50.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 764.0 77.0 L 773.0 77.0" fill="none" stroke="#5B6573" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40.0" y="150.0" width="150.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="40.0" y="222.0" width="150.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<path d="M 115.0 147.0 L 115.0 105.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="204.0" y="150.0" width="200.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="204.0" y="222.0" width="200.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="204.0" y="294.0" width="200.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<path d="M 304.0 147.0 L 304.0 105.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="418.0" y="150.0" width="130.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<path d="M 483.0 147.0 L 483.0 105.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="562.0" y="150.0" width="200.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="562.0" y="222.0" width="200.0" height="62.0" rx="10" fill="#FDEFE9" stroke="#E0714A" stroke-width="1.2"/>
+<rect x="562.0" y="294.0" width="200.0" height="62.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<path d="M 662.0 147.0 L 662.0 105.0" fill="none" stroke="#D9603A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="776.0" y="150.0" width="144.0" height="62.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<path d="M 848.0 147.0 L 848.0 105.0" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="40.0" y="420.0" width="210.0" height="70.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="262.0" y="420.0" width="210.0" height="70.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="484.0" y="420.0" width="210.0" height="70.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<rect x="706.0" y="420.0" width="210.0" height="70.0" rx="10" fill="#FDF4E2" stroke="#D08A1F" stroke-width="1.2"/>
+<text x="115.0" y="77.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Tools</text>
+<text x="304.0" y="77.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">System prompt</text>
+<path d="M 201.0 77.0 L 192.0 72.5 L 192.0 81.5 Z" fill="#5B6573"/>
+<text x="483.0" y="77.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Settings</text>
+<path d="M 415.0 77.0 L 406.0 72.5 L 406.0 81.5 Z" fill="#5B6573"/>
+<text x="662.0" y="77.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">History</text>
+<path d="M 559.0 77.0 L 550.0 72.5 L 550.0 81.5 Z" fill="#5B6573"/>
+<text x="848.0" y="77.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">New turn</text>
+<path d="M 773.0 77.0 L 764.0 72.5 L 764.0 81.5 Z" fill="#5B6573"/>
+<text x="115.0" y="163.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Capability change</text>
+<text x="115.0" y="184.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">tool, MCP server, skill</text>
+<text x="115.0" y="199.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">or subagent</text>
+<text x="115.0" y="235.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Unstable order</text>
+<text x="115.0" y="256.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">tool order or JSON</text>
+<text x="115.0" y="271.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">keys vary</text>
+<path d="M 115.0 105.0 L 110.5 114.0 L 119.5 114.0 Z" fill="#D9603A"/>
+<text x="304.0" y="170.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Volatile values</text>
+<text x="304.0" y="192.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">date, time, request IDs</text>
+<text x="304.0" y="242.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Per-tenant text first</text>
+<text x="304.0" y="264.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">shared text placed after it</text>
+<text x="304.0" y="314.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Memory or modes</text>
+<text x="304.0" y="336.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">rewritten mid-session</text>
+<path d="M 304.0 105.0 L 299.5 114.0 L 308.5 114.0 Z" fill="#D9603A"/>
+<text x="483.0" y="163.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Setting changed</text>
+<text x="483.0" y="184.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">tool_choice,</text>
+<text x="483.0" y="199.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">thinking, effort</text>
+<path d="M 483.0 105.0 L 478.5 114.0 L 487.5 114.0 Z" fill="#D9603A"/>
+<text x="662.0" y="170.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Inexact rebuild</text>
+<text x="662.0" y="192.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">restored with other bytes</text>
+<text x="662.0" y="242.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#6F2A12" text-anchor="middle" dominant-baseline="central">Trimming every turn</text>
+<text x="662.0" y="264.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#9A4C2C" text-anchor="middle" dominant-baseline="central">sliding window, per-turn clearing</text>
+<text x="662.0" y="314.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Compaction</text>
+<text x="662.0" y="336.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">a planned rewrite</text>
+<path d="M 662.0 105.0 L 657.5 114.0 L 666.5 114.0 Z" fill="#D9603A"/>
+<text x="848.0" y="163.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Safe to change</text>
+<text x="848.0" y="184.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2C7560" text-anchor="middle" dominant-baseline="central">put per-turn context</text>
+<text x="848.0" y="199.6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#2C7560" text-anchor="middle" dominant-baseline="central">here</text>
+<text x="145.0" y="444.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Cache expired</text>
+<text x="145.0" y="466.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">pause longer than the TTL</text>
+<text x="367.0" y="444.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Different cache</text>
+<text x="367.0" y="466.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">other region, account or model</text>
+<text x="589.0" y="444.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Breakpoint too far</text>
+<text x="589.0" y="466.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">turn added 20+ blocks</text>
+<text x="811.0" y="444.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#563505" text-anchor="middle" dominant-baseline="central">Parallel cold start</text>
+<text x="811.0" y="466.4" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#85591A" text-anchor="middle" dominant-baseline="central">sent before the first write</text>
+<text x="480.0" y="536.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">A change at any position recomputes that position and everything to its right.</text>
 </svg>

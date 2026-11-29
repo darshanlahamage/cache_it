@@ -1,0 +1,40 @@
+# A session with pauses longer than 5 minutes but shorter than an hour: the
+# user reading results, a long test run, waiting for an approval. With the
+# default 5-minute TTL every such pause re-writes the whole prefix. A harness
+# that watches its gaps should switch to the 1-hour TTL.
+id: ttl.gaps
+category: lifetime
+version: 1
+description: Ten turns separated by pauses of 2 to 6 times the default TTL.
+setup:
+  system_prompt: fixtures/system/coding-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+steps:
+  - turn: "Open src/app.py and explain the main function."
+  - event: {type: idle, duration: 2 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find where main is called."
+  - event: {type: idle, duration: 3 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the caller and summarise it."
+  - event: {type: idle, duration: 2 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "List the callers of main."
+  - event: {type: idle, duration: 4 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open README.md and list the setup steps."
+  - event: {type: idle, duration: 2 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find the tests for main."
+  - event: {type: idle, duration: 6 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the test file and summarise it."
+  - event: {type: idle, duration: 3 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Find any other entry points."
+  - event: {type: idle, duration: 2 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Open the deploy script and explain it."
+  - event: {type: idle, duration: 5 * provider_ttl}
+    expected_changes: {allowed: [turn]}
+  - turn: "Summarise everything we looked at."

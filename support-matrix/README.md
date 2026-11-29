@@ -24,8 +24,11 @@ Each entry covers one **provider + surface + model family**:
 ```text
 entry
 ├── provider, surface, models
-├── prompt_cache       activation, breakpoints, minimum size, TTLs and prices,
-│                      isolation scope, rate-limit treatment, measured expiry
+├── prompt_cache       activation, breakpoints, minimum size, lookback window, TTLs and prices
+│                      (with per-model read prices), isolation scope, rate-limit treatment,
+│                      measured expiry
+├── request_params     which request settings invalidate which part of the cache
+├── routing            cache key parameter, isolation scope, per-key traffic hint
 ├── tool_changes       add by reference / by value, remove, masking, beta headers
 ├── diagnostics        whether the provider reports why a cache missed
 ├── usage_fields       where cache reads, writes and uncached input are reported

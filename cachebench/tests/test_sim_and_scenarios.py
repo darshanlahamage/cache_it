@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from cachebench import SimClock, load_scenario, load_scenarios
-from cachebench.scenario import ScenarioError, resolve_duration
+from cachebench.scenario import CATEGORIES, ScenarioError, resolve_duration
 from cachebench.sim import ScriptedModel, SimConfig, SimulatedAnthropic, SimulatedAPIError
 
 SCEN = Path(__file__).resolve().parents[1] / "scenarios"
@@ -22,8 +22,11 @@ def req(messages, tools=None, system=BIG):
 
 
 def test_all_scenarios_load():
-    ids = [s.id for s in load_scenarios([SCEN])]
-    assert len(ids) == 15 and len(set(ids)) == 15
+    scs = load_scenarios([SCEN])
+    ids = [s.id for s in scs]
+    assert len(ids) == 22 and len(set(ids)) == 22
+    # every source of cache breaks has at least one scenario
+    assert {s.category for s in scs} == CATEGORIES - {"other"}
 
 
 def test_bad_event_type(tmp_path):
@@ -75,3 +78,39 @@ def test_scripted_model_ignores_harness_notes_for_matching():
     out = m.respond({"messages": [{"role": "user", "content": "[harness] Tool `run_sql` is no longer available. Do not call it.\n\nOpen the file."}]},
                     {"read_file": TOOL, "run_sql": {"name": "run_sql"}})
     assert out[0]["name"] == "read_file"
+
+
+def _req(**kw):
+    base = {"model": "claude-opus-5-5", "system": [{"type": "text", "text": "s " * 2000, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": [{"type": "text", "text": "q " * 800, "cache_control": {"type": "ephemeral"}}]}]}
+    base.update(kw)
+    return base
+
+
+def test_sim_tool_choice_invalidates_messages_only():
+    sim = SimulatedAnthropic(SimClock())
+    sim.create(_req())
+    u = sim.create(_req(tool_choice={"type": "any"}))["usage"]
+    # system prefix still read, messages written again
+    assert u["cache_read_input_tokens"] > 0 and u["cache_creation_input_tokens"] > 0
+    assert sim.create(_req(tool_choice={"type": "any"}))["usage"]["cache_creation_input_tokens"] == 0
+
+
+def test_sim_longer_ttl_costs_a_write():
+    sim = SimulatedAnthropic(SimClock())
+    sim.create(_req())
+    one_h = {"type": "ephemeral", "ttl": "1h"}
+    r = _req(system=[{"type": "text", "text": "s " * 2000, "cache_control": one_h}],
+             messages=[{"role": "user", "content": [{"type": "text", "text": "q " * 800, "cache_control": one_h}]}])
+    u = sim.create(r)["usage"]
+    assert u["cache_read_input_tokens"] == 0 and "ephemeral_1h_input_tokens" in u["cache_creation"]
+
+
+def test_scripted_model_steer_and_recall():
+    m = ScriptedModel()
+    tools = {"search_docs": {"name": "search_docs"}, "read_file": {"name": "read_file"}}
+    steer = {"messages": [{"role": "user", "content": "Use the `search_docs` tool for this step.\nopen it"}]}
+    assert m.respond(steer, tools)[0]["name"] == "search_docs"
+    recall = {"system": "units = metric", "messages": [{"role": "user", "content": "<memory>\nunits = imperial\n</memory>"},
+                                                       {"role": "user", "content": "Recall my units."}]}
+    assert "imperial" in m.respond(recall, tools)[0]["text"]

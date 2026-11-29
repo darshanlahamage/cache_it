@@ -89,6 +89,7 @@ def run_once(adapter_factory: AdapterFactory, scenario: Scenario, *, variant: st
     timeline = Timeline(ctx.tools)
     quality: dict[str, Any] = {
         "scenario_id": scenario.id, "base_id": scenario.base_id or scenario.id, "scenario_version": scenario.version,
+        "category": scenario.category,
         "variant": variant, "run_index": run_index, "tasks": [], "tool_calls": [], "events": [],
         "na": False, "unsupported": [], "turns": 0,
     }

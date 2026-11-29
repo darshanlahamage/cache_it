@@ -1,7 +1,13 @@
 """Layout check: catch cache-breaking content before a request is sent.
 
-Rules scan the *stable* sections of the request (model, tools, system
-prompt). Volatile content there invalidates everything after it.
+Rules on the request alone look for volatile content (dates, IDs) in the
+stable sections (tools, system prompt), unsorted tools, and a prefix too
+short to cache. Rules that compare with the previous request look for
+changes nobody planned: a stable section that changed, a tool serialized
+differently, a cache-relevant setting that changed (``param-change``), and
+history that was edited instead of appended to (``history-rewrite``, the
+sliding-window mistake). Pass ``rebuild=True`` for a request that rewrites
+the prefix on purpose.
 """
 
 from __future__ import annotations
@@ -13,7 +19,8 @@ from typing import Any, Literal
 
 from .canonical import canonical_json
 from .matrix import Target, UnknownTarget, lookup
-from .sections import SplitRequest, split_request, strip_cache_markers
+from .params import param_changes
+from .sections import SplitRequest, is_prefix, split_request, strip_cache_markers
 
 Severity = Literal["warning", "error"]
 
@@ -95,6 +102,11 @@ class LayoutCheck:
                                             "description changed while the name stayed the same; move dynamic lists out of descriptions"))
             if not rebuild:
                 findings.extend(self._drift(prev, cur))
+                if not is_prefix(prev.message_hashes, cur.message_hashes):
+                    findings.append(Finding("history-rewrite", "history",
+                                            "earlier messages changed; trim in batches (see stableprefix.context)", "error"))
+                for c in param_changes(previous or {}, request, target):
+                    findings.append(Finding("param-change", c.setting, c.describe()))
 
         if target is not None:
             try:

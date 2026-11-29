@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from diagram import ARROW, INK, MUTED, STYLES, Diagram  # noqa: E402
+from diagram import MUTED, Diagram  # noqa: E402
 
 BREAK = "#D9603A"
 GOOD = "#1D9E75"
@@ -17,33 +17,48 @@ COST = "#DD4F4F"
 
 
 def what_breaks() -> Diagram:
-    d = Diagram("what-breaks-the-cache", 960, 340, "Four events that break the prompt cache, and which part of the request each one changes")
-    d.panel(30, 20, 900, 110, "Request sent on every turn", "req")
-    d.text(915, 38, "cached from the left  →", 12, "#2D5C8E", "end", bold=True)
-    tools = d.box(50, 58, 190, 54, "Tools", style="req")
-    system = d.box(258, 58, 230, 54, "System prompt", style="req")
-    hist = d.box(506, 58, 270, 54, "History", style="req")
-    d.box(794, 58, 116, 54, "New turn", style="good")
-    for a, b in ((tools, system), (system, hist)):
-        d.arrow([(a.x + a.w + 2, a.cy), (b.x - 3, b.cy)], width=1.2)
-    d.arrow([(hist.x + hist.w + 2, hist.cy), (791, hist.cy)], width=1.2)
-    cards = [
-        d.box(tools.cx - 100, 200, 200, 86, "Capability change", "tool, MCP server, skill or subagent added or removed", "problem"),
-        d.box(system.cx - 100, 200, 200, 86, "Changing value", "timestamp or request ID inside the prompt", "problem"),
-        d.box(hist.cx - 150, 200, 200, 86, "Inexact rebuild", "session restored from storage with different bytes", "problem"),
-        d.box(714, 200, 216, 86, "History rewrite", "compaction or context editing", "problem"),
-    ]
-    d.arrow([cards[0].top, (tools.cx, tools.y + tools.h + 3)], color=BREAK, dashed=True)
-    d.arrow([cards[1].top, (system.cx, system.y + system.h + 3)], color=BREAK, dashed=True)
-    d.arrow([cards[2].top, (cards[2].cx, hist.y + hist.h + 3)], color=BREAK, dashed=True)
-    d.arrow([cards[3].top, (cards[3].cx, 165), (hist.cx + 80, 165), (hist.cx + 80, hist.y + hist.h + 3)], color=BREAK, dashed=True)
-    d.text(480, 316, "Dashed arrows: the event changes that part, so the cache breaks there and everything to its right is recomputed.", 12.5, MUTED, "middle")
+    d = Diagram("what-breaks-the-cache", 960, 560,
+                "Where the prompt cache breaks: causes that change each part of the request, and causes outside the request bytes")
+    d.panel(20, 16, 920, 106, "Request bytes, cached from the left", "req")
+    cols = [("Tools", 40, 150), ("System prompt", 204, 200), ("Settings", 418, 130), ("History", 562, 200),
+            ("New turn", 776, 144)]
+    strip = {}
+    for i, (name, x, w) in enumerate(cols):
+        strip[name] = d.box(x, 52, w, 50, name, style="good" if name == "New turn" else "req")
+        if i:
+            px, pw = cols[i - 1][1], cols[i - 1][2]
+            d.arrow([(px + pw + 2, 77), (x - 3, 77)], width=1.2)
+    chips = {
+        "Tools": [("Capability change", "tool, MCP server, skill or subagent", "problem"),
+                  ("Unstable order", "tool order or JSON keys vary", "problem")],
+        "System prompt": [("Volatile values", "date, time, request IDs", "problem"),
+                          ("Per-tenant text first", "shared text placed after it", "problem"),
+                          ("Memory or modes", "rewritten mid-session", "problem")],
+        "Settings": [("Setting changed", "tool_choice, thinking, effort", "problem")],
+        "History": [("Inexact rebuild", "restored with other bytes", "problem"),
+                    ("Trimming every turn", "sliding window, per-turn clearing", "problem"),
+                    ("Compaction", "a planned rewrite", "decide")],
+        "New turn": [("Safe to change", "put per-turn context here", "good")],
+    }
+    for name, x, w in cols:
+        for j, (t, sub, st) in enumerate(chips[name]):
+            d.box(x, 150 + j * 72, w, 62, t, sub, st, title_size=12.5, sub_size=11)
+        if chips[name][0][2] != "good":
+            d.arrow([(x + w / 2, 147), (x + w / 2, 105)], color=BREAK, dashed=True)
+        else:
+            d.arrow([(x + w / 2, 147), (x + w / 2, 105)], color=GOOD, dashed=True, head=False)
+    d.panel(20, 384, 920, 124, "Not in the bytes: same request, still a miss", "decide")
+    outside = [("Cache expired", "pause longer than the TTL"), ("Different cache", "other region, account or model"),
+               ("Breakpoint too far", "turn added 20+ blocks"), ("Parallel cold start", "sent before the first write")]
+    for i, (t, sub) in enumerate(outside):
+        d.box(40 + i * 222, 420, 210, 70, t, sub, "decide", title_size=13, sub_size=11.5)
+    d.text(480, 536, "A change at any position recomputes that position and everything to its right.", 12.5, MUTED, "middle")
     return d
 
 
 def how_pieces_fit() -> Diagram:
     d = Diagram("how-the-pieces-fit", 960, 400, "How the design guide, support matrix, stableprefix and cachebench relate to your harness")
-    matrix = d.box(370, 24, 220, 66, "Support matrix", "what each provider supports", "neutral")
+    d.box(370, 24, 220, 66, "Support matrix", "what each provider supports", "neutral")
     sp = d.box(110, 168, 240, 66, "stableprefix", "reference library: one way to build it", "part")
     cb = d.box(610, 168, 240, 66, "cachebench", "the benchmark: how to measure it", "part")
     guide = d.box(40, 310, 230, 66, "Design guide", "how to design it", "neutral")
@@ -222,25 +237,28 @@ def fallback_chain() -> Diagram:
 
 
 def stableprefix_parts() -> Diagram:
-    d = Diagram("stableprefix-parts", 960, 330, "The four parts of stableprefix and where they sit in a harness turn")
-    h = d.box(20, 128, 130, 64, "Harness turn", style="neutral")
-    led = d.box(190, 40, 200, 70, "Capability ledger", "tools · skills · subagents", "part")
-    ss = d.box(190, 210, 200, 70, "Session store", "exact, verified history", "part")
-    asm = d.box(426, 125, 160, 70, "Request assembly", "your code", "neutral")
-    lc = d.box(620, 128, 140, 64, "Layout check", "before send", "part")
-    pr = d.box(800, 128, 140, 64, "Provider API", style="req")
-    ct = d.box(770, 240, 180, 70, "Cache tracker", "what broke, what it cost", "part")
-    out = d.box(550, 243, 180, 64, "Logs · metrics · CI", style="good")
-    d.arrow([(h.x + h.w, h.cy - 12), (170, h.cy - 12), (170, led.cy), (led.x - 3, led.cy)])
-    d.arrow([(h.x + h.w, h.cy + 12), (170, h.cy + 12), (170, ss.cy), (ss.x - 3, ss.cy)])
-    d.arrow([led.right, (408, led.cy), (408, asm.cy - 12), (asm.x - 3, asm.cy - 12)])
-    d.arrow([ss.right, (408, ss.cy), (408, asm.cy + 12), (asm.x - 3, asm.cy + 12)])
-    d.label(416, 100, "plan", anchor="start")
-    d.label(416, 222, "history", anchor="start")
-    d.arrow([asm.right, (lc.x - 3, lc.cy)])
-    d.arrow([lc.right, (pr.x - 3, pr.cy)])
-    d.arrow([pr.bottom, (pr.cx, ct.y - 3)], label="usage")
-    d.arrow([ct.left, (out.x + out.w + 3, out.cy)])
+    d = Diagram("stableprefix-parts", 960, 400, "The parts of stableprefix and where each one acts during a harness turn")
+    led = d.box(20, 40, 190, 66, "Capability ledger", "tools · MCP · skills · agents", "part", title_size=13.5)
+    ctx = d.box(20, 150, 190, 66, "Context manager", "trims in batches", "part", title_size=13.5)
+    st = d.box(20, 260, 190, 66, "Session store", "exact, verified history", "part", title_size=13.5)
+    plan = d.box(258, 140, 200, 86, "Layout planner", "order, breakpoints, per-turn context", "part")
+    chk = d.box(496, 150, 140, 66, "Layout check", "+ settings guard", "part", title_size=13.5)
+    rt = d.box(662, 150, 122, 66, "Routing", "sticky region", "part", title_size=13.5)
+    pr = d.box(810, 150, 130, 66, "Provider API", style="req", title_size=13.5)
+    tr = d.box(800, 296, 150, 70, "Cache tracker", "what broke, what it cost", "part", title_size=13.5)
+    logs = d.box(566, 299, 190, 64, "Logs · metrics · CI", style="good", title_size=13.5)
+    ttl = d.box(258, 296, 200, 70, "TTL advisor", "5m or 1h, from real pauses", "part", title_size=13.5)
+    d.arrow([led.right, (234, led.cy), (234, plan.cy - 18), (plan.x - 3, plan.cy - 18)])
+    d.arrow([st.right, (234, st.cy), (234, plan.cy + 18), (plan.x - 3, plan.cy + 18)])
+    d.arrow([(ctx.cx, ctx.y + ctx.h), (ctx.cx, st.y - 3)], label="trims")
+    d.label(242, 118, "tool plan", anchor="start")
+    d.label(242, 250, "history", anchor="start")
+    d.arrow([plan.right, (chk.x - 3, chk.cy)])
+    d.arrow([chk.right, (rt.x - 3, rt.cy)])
+    d.arrow([rt.right, (pr.x - 3, pr.cy)])
+    d.arrow([(pr.cx + 0, pr.y + pr.h), (pr.cx + 0, tr.y - 3)], label="usage")
+    d.arrow([tr.left, (logs.x + logs.w + 3, logs.cy)])
+    d.arrow([(ttl.cx, ttl.y), (ttl.cx, plan.y + plan.h + 3)], label="TTL")
     return d
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stableprefix"
-version = "0.1.0"
+version = "0.2.0"
 description = "Keep an agent harness's request prefix stable so provider prompt caches keep hitting, without hurting agent behaviour."
 readme = "README.md"
 requires-python = ">=3.10"

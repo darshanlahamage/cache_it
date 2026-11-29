@@ -1,47 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-label="The four parts of stableprefix and where they sit in a harness turn">
-<title>The four parts of stableprefix and where they sit in a harness turn</title>
-<rect width="960" height="330" rx="16" fill="#FFFFFF"/>
-<rect x="20.0" y="128.0" width="130.0" height="64.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
-<rect x="190.0" y="40.0" width="200.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
-<rect x="190.0" y="210.0" width="200.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
-<rect x="426.0" y="125.0" width="160.0" height="70.0" rx="10" fill="#F5F4F0" stroke="#A3A199" stroke-width="1.2"/>
-<rect x="620.0" y="128.0" width="140.0" height="64.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
-<rect x="800.0" y="128.0" width="140.0" height="64.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
-<rect x="770.0" y="240.0" width="180.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
-<rect x="550.0" y="243.0" width="180.0" height="64.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
-<path d="M 150.0 148.0 L 170.0 148.0 L 170.0 75.0 L 187.0 75.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 150.0 172.0 L 170.0 172.0 L 170.0 245.0 L 187.0 245.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 390.0 75.0 L 408.0 75.0 L 408.0 148.0 L 423.0 148.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 390.0 245.0 L 408.0 245.0 L 408.0 172.0 L 423.0 172.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 586.0 160.0 L 617.0 160.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 760.0 160.0 L 797.0 160.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 870.0 192.0 L 870.0 237.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M 770.0 275.0 L 733.0 275.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="85.0" y="160.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Harness turn</text>
-<text x="290.0" y="63.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Capability ledger</text>
-<text x="290.0" y="87.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">tools · skills · subagents</text>
-<text x="290.0" y="233.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Session store</text>
-<text x="290.0" y="257.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">exact, verified history</text>
-<text x="506.0" y="148.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#26251F" text-anchor="middle" dominant-baseline="central">Request assembly</text>
-<text x="506.0" y="172.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E57" text-anchor="middle" dominant-baseline="central">your code</text>
-<text x="690.0" y="148.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Layout check</text>
-<text x="690.0" y="172.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">before send</text>
-<text x="870.0" y="160.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Provider API</text>
-<text x="860.0" y="263.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Cache tracker</text>
-<text x="860.0" y="287.1" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">what broke, what it cost</text>
-<text x="640.0" y="275.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Logs · metrics · CI</text>
-<path d="M 187.0 75.0 L 178.0 70.5 L 178.0 79.5 Z" fill="#5B6573"/>
-<path d="M 187.0 245.0 L 178.0 240.5 L 178.0 249.5 Z" fill="#5B6573"/>
-<path d="M 423.0 148.0 L 414.0 143.5 L 414.0 152.5 Z" fill="#5B6573"/>
-<path d="M 423.0 172.0 L 414.0 167.5 L 414.0 176.5 Z" fill="#5B6573"/>
-<rect x="416.0" y="90.0" width="35.1" height="20" rx="10" fill="#FFFFFF"/>
-<text x="422.0" y="100.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central">plan</text>
-<rect x="416.0" y="212.0" width="49.2" height="20" rx="10" fill="#FFFFFF"/>
-<text x="422.0" y="222.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central">history</text>
-<path d="M 617.0 160.0 L 608.0 155.5 L 608.0 164.5 Z" fill="#5B6573"/>
-<path d="M 797.0 160.0 L 788.0 155.5 L 788.0 164.5 Z" fill="#5B6573"/>
-<path d="M 870.0 237.0 L 874.5 228.0 L 865.5 228.0 Z" fill="#5B6573"/>
-<rect x="847.5" y="204.5" width="45.1" height="20" rx="10" fill="#FFFFFF"/>
-<text x="870.0" y="214.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">usage</text>
-<path d="M 733.0 275.0 L 742.0 279.5 L 742.0 270.5 Z" fill="#5B6573"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" role="img" aria-label="The parts of stableprefix and where each one acts during a harness turn">
+<title>The parts of stableprefix and where each one acts during a harness turn</title>
+<rect width="960" height="400" rx="16" fill="#FFFFFF"/>
+<rect x="20.0" y="40.0" width="190.0" height="66.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="20.0" y="150.0" width="190.0" height="66.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="20.0" y="260.0" width="190.0" height="66.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="258.0" y="140.0" width="200.0" height="86.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="496.0" y="150.0" width="140.0" height="66.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="662.0" y="150.0" width="122.0" height="66.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="810.0" y="150.0" width="130.0" height="66.0" rx="10" fill="#EAF2FC" stroke="#4A8FD9" stroke-width="1.2"/>
+<rect x="800.0" y="296.0" width="150.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<rect x="566.0" y="299.0" width="190.0" height="64.0" rx="10" fill="#E4F6EF" stroke="#1D9E75" stroke-width="1.2"/>
+<rect x="258.0" y="296.0" width="200.0" height="70.0" rx="10" fill="#F0EEFD" stroke="#7F77DD" stroke-width="1.2"/>
+<path d="M 210.0 73.0 L 234.0 73.0 L 234.0 165.0 L 255.0 165.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 210.0 293.0 L 234.0 293.0 L 234.0 201.0 L 255.0 201.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 115.0 216.0 L 115.0 257.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 458.0 183.0 L 493.0 183.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 636.0 183.0 L 659.0 183.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 784.0 183.0 L 807.0 183.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 875.0 216.0 L 875.0 293.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 800.0 331.0 L 759.0 331.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 358.0 296.0 L 358.0 229.0" fill="none" stroke="#5B6573" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="115.0" y="61.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Capability ledger</text>
+<text x="115.0" y="84.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">tools · MCP · skills · agents</text>
+<text x="115.0" y="171.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Context manager</text>
+<text x="115.0" y="194.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">trims in batches</text>
+<text x="115.0" y="281.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Session store</text>
+<text x="115.0" y="304.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">exact, verified history</text>
+<text x="358.0" y="163.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Layout planner</text>
+<text x="358.0" y="187.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">order, breakpoints, per-turn</text>
+<text x="358.0" y="203.2" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">context</text>
+<text x="566.0" y="171.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Layout check</text>
+<text x="566.0" y="194.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">+ settings guard</text>
+<text x="723.0" y="171.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Routing</text>
+<text x="723.0" y="194.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">sticky region</text>
+<text x="875.0" y="183.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0B355F" text-anchor="middle" dominant-baseline="central">Provider API</text>
+<text x="875.0" y="311.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">Cache tracker</text>
+<text x="875.0" y="334.7" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">what broke, what it</text>
+<text x="875.0" y="350.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">cost</text>
+<text x="661.0" y="331.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#0A4A3A" text-anchor="middle" dominant-baseline="central">Logs · metrics · CI</text>
+<text x="358.0" y="319.9" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2C2775" text-anchor="middle" dominant-baseline="central">TTL advisor</text>
+<text x="358.0" y="342.8" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#59539F" text-anchor="middle" dominant-baseline="central">5m or 1h, from real pauses</text>
+<path d="M 255.0 165.0 L 246.0 160.5 L 246.0 169.5 Z" fill="#5B6573"/>
+<path d="M 255.0 201.0 L 246.0 196.5 L 246.0 205.5 Z" fill="#5B6573"/>
+<path d="M 115.0 257.0 L 119.5 248.0 L 110.5 248.0 Z" fill="#5B6573"/>
+<rect x="95.4" y="226.5" width="39.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="115.0" y="236.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">trims</text>
+<rect x="242.0" y="108.0" width="58.5" height="20" rx="10" fill="#FFFFFF"/>
+<text x="248.0" y="118.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central">tool plan</text>
+<rect x="242.0" y="240.0" width="49.2" height="20" rx="10" fill="#FFFFFF"/>
+<text x="248.0" y="250.0" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5F5E57" text-anchor="start" dominant-baseline="central">history</text>
+<path d="M 493.0 183.0 L 484.0 178.5 L 484.0 187.5 Z" fill="#5B6573"/>
+<path d="M 659.0 183.0 L 650.0 178.5 L 650.0 187.5 Z" fill="#5B6573"/>
+<path d="M 807.0 183.0 L 798.0 178.5 L 798.0 187.5 Z" fill="#5B6573"/>
+<path d="M 875.0 293.0 L 879.5 284.0 L 870.5 284.0 Z" fill="#5B6573"/>
+<rect x="852.5" y="244.5" width="45.1" height="20" rx="10" fill="#FFFFFF"/>
+<text x="875.0" y="254.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">usage</text>
+<path d="M 759.0 331.0 L 768.0 335.5 L 768.0 326.5 Z" fill="#5B6573"/>
+<path d="M 358.0 229.0 L 353.5 238.0 L 362.5 238.0 Z" fill="#5B6573"/>
+<rect x="341.3" y="252.5" width="33.4" height="20" rx="10" fill="#FFFFFF"/>
+<text x="358.0" y="262.5" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="400" fill="#5B6573" text-anchor="middle" dominant-baseline="central">TTL</text>
 </svg>

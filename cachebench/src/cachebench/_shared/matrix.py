@@ -58,6 +58,8 @@ class Target:
 @dataclass(frozen=True)
 class Entry:
     raw: dict[str, Any]
+    model: str | None = None
+    """The model this entry was looked up for (per-model prices)."""
 
     def get(self, dotted: str, default: Any = None) -> Any:
         cur: Any = self.raw
@@ -73,7 +75,30 @@ class Entry:
 
     @property
     def read_multiplier(self) -> float | None:
+        by_model = self.get("prompt_cache.read_multiplier_by_model") or {}
+        if self.model in by_model:
+            return float(by_model[self.model])
         return self.get("prompt_cache.read_multiplier")
+
+    @property
+    def lookback_blocks(self) -> int | None:
+        return self.get("prompt_cache.lookback_blocks")
+
+    @property
+    def max_breakpoints(self) -> int | None:
+        return self.get("prompt_cache.max_breakpoints")
+
+    def invalidation_table(self) -> dict[str, str]:
+        """Request setting -> first cache level ("tools", "system", "messages" or "all") its change invalidates."""
+        return dict(self.get("request_params.invalidates_from") or {})
+
+    def ttl_table(self) -> dict[str, tuple[float, float]]:
+        """TTL name -> (lifetime seconds, write multiplier), for options with a known price."""
+        out = {}
+        for opt in self.get("prompt_cache.ttl_options", []) or []:
+            if opt.get("write_multiplier") is not None:
+                out[opt["ttl"]] = (ttl_seconds(opt["ttl"]), float(opt["write_multiplier"]))
+        return out
 
     @property
     def min_prefix_tokens(self) -> int | None:
@@ -111,9 +136,9 @@ def lookup(target: "Target | tuple[str, str, str]", matrix: dict[str, Any] | Non
             continue
         models = e.get("models", [])
         if t.model in models:
-            return Entry(e)
+            return Entry(e, t.model)
         if "*" in models:
-            wildcard = Entry(e)
+            wildcard = Entry(e, t.model)
     if wildcard:
         return wildcard
     raise UnknownTarget(f"no support-matrix entry for {t.provider}/{t.surface}/{t.model}")

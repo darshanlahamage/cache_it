@@ -2,6 +2,7 @@
 # end-of-conversation notes start to hurt quality, and to set a
 # rebuild threshold (stableprefix Policy.max_pending_changes).
 id: tools.churn
+category: capability
 version: 1
 description: Tools are added and removed repeatedly across a long session.
 setup:

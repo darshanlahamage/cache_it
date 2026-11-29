@@ -2,6 +2,7 @@
 # expected; the questions are what it cost against what it saved, and whether
 # quality holds afterwards.
 id: compaction.long
+category: context
 version: 1
 description: Eight turns, compaction, then four more turns.
 setup:

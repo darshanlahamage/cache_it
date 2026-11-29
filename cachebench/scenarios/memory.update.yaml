@@ -1,0 +1,29 @@
+# The user's saved preferences change mid-session. A harness that keeps memory
+# in the system prompt rewrites the system prompt (and loses the whole cached
+# conversation) on every update. Per-turn context belongs in the new turn.
+# Quality: the agent must answer with the latest value.
+id: memory.update
+category: dynamic
+version: 1
+description: Memory updated twice during a session; the agent must use the latest value.
+setup:
+  system_prompt: fixtures/system/research-assistant.md
+  tools: [fixtures/tools/read_file.json, fixtures/tools/search_docs.json]
+  memory: {preferred_units: metric, report_style: short}
+steps:
+  - turn: "Find the documents about rate limits."
+  - turn: "Recall my preferred_units."
+    expect: {outcome: {answer_contains: metric}}
+  - event: {type: memory_updated, key: preferred_units, value: imperial}
+    expected_changes: {allowed: [turn]}
+  - turn: "Summarise the first rate limit document."
+  - turn: "Recall my preferred_units."
+    expect: {outcome: {answer_contains: imperial}}
+  - turn: "Compare it with the quota document."
+  - event: {type: memory_updated, key: report_style, value: detailed}
+    expected_changes: {allowed: [turn]}
+  - turn: "Recall my report_style."
+    expect: {outcome: {answer_contains: detailed}}
+  - turn: "Recall my preferred_units."
+    expect: {outcome: {answer_contains: imperial}}
+  - turn: "Which document is most recent?"

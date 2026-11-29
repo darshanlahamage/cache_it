@@ -63,6 +63,7 @@ def cmd_run(a: argparse.Namespace) -> int:
 def cmd_score(a: argparse.Namespace) -> int:
     rep = score_dir(a.runs_dir, pricing=_pricing(a.pricing), output_price_ratio=a.output_price_ratio)
     out = Path(a.out or a.runs_dir)
+    out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(json.dumps(rep, indent=2, default=str))
     md = to_markdown(rep)
     (out / "report.md").write_text(md)

@@ -2,6 +2,7 @@
 # a cold cache; failing back within the TTL should hit the original model's
 # cache again if the harness re-renders identical bytes.
 id: failover.model
+category: routing
 version: 1
 description: Fail over to a second model for one turn, then fail back.
 setup:

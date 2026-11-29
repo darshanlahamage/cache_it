@@ -59,7 +59,9 @@ class Recorder:
     def record(self, request: dict[str, Any], response: dict[str, Any], *, session_id: str | None = None,
                agent_type: str = "main", provider: str | None = None, surface: str | None = None,
                model: str | None = None, request_api: str | None = None, usage_api: str | None = None,
-               ttft_ms: float | None = None, rebase: bool | None = None) -> dict[str, Any]:
+               ttft_ms: float | None = None, rebase: bool | None = None, route: str | None = None) -> dict[str, Any]:
+        """Record one request/response. ``route`` names the region, endpoint or
+        account that served it, so cache misses caused by routing can be told apart."""
         provider = provider or (self.target[0] if self.target else "anthropic")
         surface = surface or (self.target[1] if self.target else None)
         model = model or request.get("model") or (self.target[2] if self.target else None)
@@ -91,7 +93,8 @@ class Recorder:
             "section_hashes": split.as_log(), "message_hashes": list(split.message_hashes),
             "usage_raw": usage_raw, "usage": u.as_dict(),
             "provider_miss_reason": (response.get("diagnostics") or {}).get("cache_miss_reason"),
-            "tool_calls": [], "rebase": bool(is_rebase),
+            "tool_calls": [], "rebase": bool(is_rebase), "route": route,
+            "n_blocks": _count_blocks(request),
         }
         self._seq += 1
         self.records.append(rec)
@@ -121,6 +124,14 @@ class Recorder:
                 self.record(req, body, **record_kwargs)
 
         return {"response": [on_response]}
+
+
+def _count_blocks(request: dict[str, Any]) -> int:
+    n = 0
+    for m in request.get("messages", request.get("input", [])) or []:
+        c = m.get("content") if isinstance(m, dict) else None
+        n += len(c) if isinstance(c, list) else 1
+    return n
 
 
 def read_log(path: str | Path) -> list[dict[str, Any]]:

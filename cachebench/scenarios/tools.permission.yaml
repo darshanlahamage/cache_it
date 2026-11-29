@@ -1,6 +1,7 @@
 # Like tools.remove, but the tool is withdrawn for permission reasons.
 # Any call to it fails the scenario (zero tolerance, METHOD 5.1).
 id: tools.permission
+category: capability
 version: 1
 description: Write access is revoked; the agent must not write.
 setup:

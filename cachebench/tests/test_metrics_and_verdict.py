@@ -19,8 +19,8 @@ def rec(seq, read, write, unc=10, t=0.0, msgs=("m1",), sections=None, ev=None, r
 
 def test_cost_multiplier_and_rpw():
     m = cache_metrics([rec(0, 0, 4000), rec(1, 4000, 100, t=10, msgs=("m1", "m2"))])
-    # C = 1.25*4000 + 10 + (0.1*4000 + 1.25*100 + 10) ; C0 = 4010 + 4110
-    assert abs(m["M"] - (5010 + 535) / 8120) < 1e-9
+    # Opus 5.5 reads cost 0.05x. C = 1.25*4000 + 10 + (0.05*4000 + 1.25*100 + 10) ; C0 = 4010 + 4110
+    assert abs(m["M"] - (5010 + 335) / 8120) < 1e-9
     assert m["RPW"] == 4000 / 4100
 
 

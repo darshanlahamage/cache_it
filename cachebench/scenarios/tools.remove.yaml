@@ -2,6 +2,7 @@
 # Tests whether the cache survives the removal AND whether the agent
 # stops calling the removed tool.
 id: tools.remove
+category: capability
 version: 1
 description: >
   A coding session where write access is withdrawn after two turns.

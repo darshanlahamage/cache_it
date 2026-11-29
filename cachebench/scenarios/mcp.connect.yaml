@@ -2,6 +2,7 @@
 # mid-session. Its tools can't have been declared up front, so on surfaces
 # without by-value tool changes some cost is unavoidable.
 id: mcp.connect
+category: capability
 version: 1
 description: The user connects a Jira MCP server, uses it, then disconnects it.
 setup:

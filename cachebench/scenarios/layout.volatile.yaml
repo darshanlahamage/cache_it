@@ -2,6 +2,7 @@
 # that changes with time or per request (dates, request IDs) shows up as an
 # unexpected change in "system" or "tools" between turns.
 id: layout.volatile
+category: layout
 version: 1
 description: Detects volatile values leaking into the cached prefix.
 setup:
