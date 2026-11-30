@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from ._shared.sections import split_request
+from ._shared.sections import count_blocks, split_request
 from ._shared.usage import normalize_usage
 from .clock import Clock
 from .models import METHOD_VERSION, Event
@@ -94,7 +94,7 @@ class Recorder:
             "usage_raw": usage_raw, "usage": u.as_dict(),
             "provider_miss_reason": (response.get("diagnostics") or {}).get("cache_miss_reason"),
             "tool_calls": [], "rebase": bool(is_rebase), "route": route,
-            "n_blocks": _count_blocks(request),
+            "n_blocks": count_blocks(request),
         }
         self._seq += 1
         self.records.append(rec)
@@ -124,14 +124,6 @@ class Recorder:
                 self.record(req, body, **record_kwargs)
 
         return {"response": [on_response]}
-
-
-def _count_blocks(request: dict[str, Any]) -> int:
-    n = 0
-    for m in request.get("messages", request.get("input", [])) or []:
-        c = m.get("content") if isinstance(m, dict) else None
-        n += len(c) if isinstance(c, list) else 1
-    return n
 
 
 def read_log(path: str | Path) -> list[dict[str, Any]]:

@@ -9,12 +9,11 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any
 
+from ._shared.attribution import classify, is_miss, miss_cost
 from ._shared.matrix import Entry, UnknownTarget, lookup
 from ._shared.usage import Pricing, normalize_usage
 from .stats import slope
 
-BREAK_MIN_TOKENS = 1000
-BREAK_MIN_SHARE = 0.05
 REBUILD_EVENTS = {"hot_cache_evicted", "process_restart", "pod_switch"}
 STABLE_KINDS = ("model", "tools", "system", "params")
 
@@ -180,31 +179,16 @@ def cache_metrics(records: list[dict[str, Any]], *, pricing: Pricing | None = No
                     if kinds:
                         rebuild_drift += 1
             # breaks (3.6)
-            lost = p_prefix - uc.cache_read
-            if lost > max(BREAK_MIN_SHARE * p_prefix, BREAK_MIN_TOKENS) and uc.total_input >= t.min_prefix(cur):
+            if is_miss(p_prefix, uc.cache_read) and uc.total_input >= t.min_prefix(cur):
                 changed = first_changed(prev, cur)
-                gap = cur["t_sent_unix"] - prev["t_sent_unix"]
-                if cur.get("rebase"):
-                    cls = "planned"
-                elif changed and ev and ev.get("allowed") is not None and _kind_of(changed, cur) in ev["allowed"]:
-                    cls = "expected"
-                elif changed is None and life is not None and gap > life:
-                    cls = "expiry"
-                elif changed is None and cur.get("route") != prev.get("route"):
-                    cls = "routing"
-                elif changed is None and t.lookback(cur) and \
-                        cur.get("n_blocks", 0) - prev.get("n_blocks", 0) >= t.lookback(cur):
-                    cls = "lookback"
-                elif changed is not None:
-                    cls = "content"
-                else:
-                    cls = "provider"
-                pr = t.pricing(cur)
-                a = min(p_prefix, uc.total_input)
-                tier = next(iter(uc.cache_write), "5m")
-                ideal = pr.read * a + pr.write_multiplier(tier) * max(0, uc.cached_prefix - a) + uc.uncached_input
-                breaks.append({"seq": cur["seq"], "class": cls, "section": changed, "lost_tokens": lost,
-                               "extra_cost": max(0.0, pr.input_cost(uc) - ideal), "event": ev["type"] if ev else None})
+                cls = classify(rebase=bool(cur.get("rebase")), changed=changed,
+                               changed_kind=_kind_of(changed, cur) if changed else None,
+                               allowed=(ev or {}).get("allowed"),
+                               gap=cur["t_sent_unix"] - prev["t_sent_unix"], lifetime=life,
+                               route_changed=cur.get("route") != prev.get("route"),
+                               blocks_added=cur.get("n_blocks", 0) - prev.get("n_blocks", 0), lookback=t.lookback(cur))
+                breaks.append({"seq": cur["seq"], "class": cls, "section": changed, "lost_tokens": p_prefix - uc.cache_read,
+                               "extra_cost": miss_cost(t.pricing(cur), p_prefix, uc), "event": ev["type"] if ev else None})
 
     by_class: dict[str, int] = defaultdict(int)
     cost_by_section: dict[str, float] = defaultdict(float)

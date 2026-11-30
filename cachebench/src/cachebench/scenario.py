@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from ._shared.sections import KINDS
 from .models import Event, Scenario, Step, Turn
 
 EVENT_TYPES = {
@@ -24,7 +25,7 @@ CATEGORIES = {
     "layout", "context", "params", "dynamic", "capability", "session", "lifetime", "routing", "breakpoints",
     "sharing", "other",
 }
-SECTION_KINDS = {"model", "tools", "system", "params", "history", "turn"}
+SECTION_KINDS = set(KINDS)
 _DURATION = re.compile(r"^\s*([\d.]+)\s*\*\s*provider_ttl\s*$")
 
 

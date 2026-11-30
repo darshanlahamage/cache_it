@@ -2,7 +2,7 @@
 
 **Prompt caching for AI agent harnesses: a benchmark, a reference library, and a design guide.**
 
-> **Status: alpha (v0.2).** Both packages are implemented and tested (75 tests, Python 3.10–3.13), and the whole benchmark runs offline against a simulated provider. Results against real providers and real harnesses are the next milestone. Provider behaviour described here is as of **November 2026**. Providers change these rules often, so check the [support matrix](support-matrix/) and the linked provider docs before relying on a specific number.
+> **Status: alpha (v0.2).** Both packages are implemented and tested (76 tests, Python 3.10–3.13), and the whole benchmark runs offline against a simulated provider. Results against real providers and real harnesses are the next milestone. Provider behaviour described here is as of **November 2026**. Providers change these rules often, so check the [support matrix](support-matrix/) and the linked provider docs before relying on a specific number.
 
 ---
 

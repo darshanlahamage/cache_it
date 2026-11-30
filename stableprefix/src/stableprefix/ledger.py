@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .matrix import Entry, Target, lookup
+from .sections import _tool_name
 
 Reason = Literal["user", "permission", "mcp_disconnect", "other"]
 
@@ -77,12 +78,6 @@ class _Change:
     name: str
     payload: Any = None
     reason: Reason = "user"
-
-
-def _tool_name(tool: dict[str, Any]) -> str:
-    if "name" in tool:
-        return str(tool["name"])
-    return str(tool.get("function", {}).get("name"))
 
 
 class CapabilityLedger:

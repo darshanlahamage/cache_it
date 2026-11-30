@@ -168,6 +168,15 @@ def first_changed_section(prev: SplitRequest, cur: SplitRequest) -> str | None:
     return None
 
 
+def count_blocks(request: dict[str, Any]) -> int:
+    """Content blocks in the conversation part of a request (for the lookback rule)."""
+    n = 0
+    for m in request.get("messages", request.get("input", [])) or []:
+        c = m.get("content") if isinstance(m, dict) else None
+        n += len(c) if isinstance(c, list) else 1
+    return n
+
+
 def changed_kinds(prev: SplitRequest, cur: SplitRequest) -> set[str]:
     """All section kinds that changed between two requests (history by prefix rule)."""
     out: set[str] = set()

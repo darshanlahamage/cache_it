@@ -186,3 +186,14 @@ def test_tracker_reports_lookback_and_source():
     rec = tr.observe(r2, {"usage": {"cache_read_input_tokens": 1000, "cache_creation_input_tokens": 8200,
                                     "input_tokens": 5, "output_tokens": 1}}, session_id="a", t_sent=10)
     assert rec.miss.cause == "lookback" and rec.miss.source == "breakpoints"
+
+
+def test_tracker_reports_routing_misses():
+    tr = CacheTracker(T)
+    r = {"model": "claude-opus-5-5", "system": [{"type": "text", "text": "s" * 4000}],
+         "messages": [{"role": "user", "content": "q"}]}
+    full = {"usage": {"cache_read_input_tokens": 0, "cache_creation_input_tokens": 9000, "input_tokens": 5,
+                      "output_tokens": 1}}
+    tr.observe(r, full, session_id="a", t_sent=0, route="eu")
+    rec = tr.observe(r, full, session_id="a", t_sent=5, route="us")
+    assert rec.miss.cause == "routing" and rec.miss.source == "routing"

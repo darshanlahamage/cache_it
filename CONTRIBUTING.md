@@ -23,7 +23,7 @@ pip install -e "./stableprefix[test]" -e "./cachebench[test]" jsonschema
 pytest -q stableprefix/tests cachebench/tests tests
 ```
 
-`cachebench` must never import `stableprefix`. A few modules (hashing, sections, usage normalization, matrix lookup) and `support-matrix/matrix.json` are therefore copied into both packages. Edit them in `stableprefix/src/stableprefix/` or `support-matrix/`, then run `python scripts/sync_shared.py`. CI fails if the copies are out of sync.
+`cachebench` must never import `stableprefix`. A few modules (hashing, sections, usage normalization, matrix lookup, miss attribution) and `support-matrix/matrix.json` are therefore copied into both packages. Edit them in `stableprefix/src/stableprefix/` or `support-matrix/`, then run `python scripts/sync_shared.py`. CI fails if the copies are out of sync.
 
 ## Process
 

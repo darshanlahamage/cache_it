@@ -329,8 +329,8 @@ For every request and response, the tracker:
 
 1. **Normalizes usage** into cache read, cache write (per TTL), uncached input and output, using the same mapping as [cachebench METHOD §2.1](../cachebench/METHOD.md#21-usage-normalization).
 2. **Hashes each section** and compares with the previous request of the same session and agent.
-3. **Classifies any miss**: `planned`, `content` (something changed), `expiry` (the pause was longer than the TTL), `lookback` (the request grew by more blocks than the lookback window), or `provider` (nothing visible changed: another region, eviction, or a provider issue).
-4. **Names the likely source**: `capability`, `layout`, `params`, `history-rewrite`, `model`, `lifetime`, `breakpoints`, `routing-or-provider`, or `planned`; and for content misses, the first changed section, down to the individual tool.
+3. **Classifies any miss**: `planned`, `content` (something changed), `expiry` (the pause was longer than the TTL), `routing` (served from a different `route` than the previous request), `lookback` (the request grew by more blocks than the lookback window), or `provider` (nothing visible changed: eviction or a provider issue). The rules live in `stableprefix.attribution` and are the same ones cachebench uses, so production numbers and benchmark numbers agree.
+4. **Names the likely source**: `capability`, `layout`, `params`, `history-rewrite`, `model`, `lifetime`, `routing`, `breakpoints`, `provider`, or `planned`; and for content misses, the first changed section, down to the individual tool.
 5. **Computes the cost** of the miss compared with a full cache read, and includes the provider's own miss reason where the surface supports it.
 
 ```python
@@ -339,7 +339,7 @@ from stableprefix import CacheTracker
 tracker = CacheTracker(target=target, sink="otel")   # or "jsonl:<path>", or a callback
 
 record = tracker.observe(request, response, session_id=sid, agent_type="main",
-                         preceding_event=event, rebuild=plan.rebuild)
+                         preceding_event=event, rebuild=plan.rebuild, route=region)
 
 if record.miss and record.miss.cause != "planned":
     log.warning("cache miss", source=record.miss.source, section=record.miss.section,
